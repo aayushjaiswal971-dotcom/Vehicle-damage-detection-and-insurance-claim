@@ -168,13 +168,13 @@ def generate_damage_report(
                 image_bytes=image_bytes,
                 mime_type="image/jpeg",
                 temperature=0.1,
-                max_output_tokens=1024,
+                max_output_tokens=2048,
             )
         else:
             raw_text = gemini_client.chat(
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.1,
-                max_output_tokens=1024,
+                max_output_tokens=2048,
             )
 
         parsed = _parse_json(raw_text)
@@ -239,10 +239,55 @@ def _fallback_report(detection_result: dict) -> dict:
 
 
 def _parse_json(text: str) -> dict:
-    import re, json
-    text = re.sub(r"```(?:json)?", "", text).strip()
-    match = re.search(r"\{.*\}", text, re.DOTALL)
-    if not match:
-        raise ValueError(f"No JSON in Gemini response: {text!r}")
-    return json.loads(match.group())
+    import json, re
+
+    cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
+    cleaned = re.sub(r"\s*```$", "", cleaned, flags=re.MULTILINE).strip()
+
+    # 1. Try direct JSON load
+    try:
+        return json.loads(cleaned)
+    except Exception:
+        pass
+
+    # 2. Extract balanced or greedily matched {...}
+    match = re.search(r"\{.*\}", cleaned, re.DOTALL)
+    if match:
+        try:
+            return json.loads(match.group())
+        except Exception:
+            pass
+
+    # 3. If truncated before closing brace, attempt to close trailing strings/braces
+    if "{" in cleaned:
+        start_idx = cleaned.find("{")
+        sub = cleaned[start_idx:].strip()
+        sub = re.sub(r",\s*$", "", sub)
+        if not sub.endswith("}"):
+            if sub.count('"') % 2 == 1:
+                sub += '"'
+            sub = re.sub(r",\s*$", "", sub) + "\n}"
+        try:
+            return json.loads(sub)
+        except Exception:
+            pass
+
+    # 4. Fallback: extract individual keys with regex
+    res = {}
+    for key in [
+        "damage_summary",
+        "component_analysis",
+        "severity_explanation",
+        "repair_recommendation",
+        "claim_notes",
+        "urgency",
+        "estimated_repair_time",
+    ]:
+        m = re.search(rf'"{key}"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"', cleaned)
+        if m:
+            res[key] = m.group(1).replace(r"\"", '"').replace(r"\n", "\n")
+    if res:
+        return res
+
+    raise ValueError(f"No JSON in Gemini response: {text!r}")
 
