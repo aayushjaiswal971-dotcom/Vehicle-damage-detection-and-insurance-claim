@@ -2,69 +2,211 @@
 {% load static %}
 
 {% block title %}Sign In — ClaimSense AI{% endblock %}
-{% block meta_description %}Sign in to ClaimSense AI using your Google account to start detecting vehicle damage and estimating insurance claims.{% endblock %}
 
 {% block content %}
 <div class="auth-page">
-    <div class="auth-card glass-card">
+
+    <!-- Ambient glows -->
+    <div class="auth-glow auth-glow--blue"></div>
+    <div class="auth-glow auth-glow--purple"></div>
+
+    <div class="auth-card cs-card animate-fadein">
+
+        <!-- Accent bar -->
+        <div class="auth-accent-bar"></div>
+
+        <!-- Header -->
         <div class="auth-header">
-            <div class="auth-icon">🚗</div>
-            <h1 class="auth-title">ClaimSense AI</h1>
-            <p class="auth-subtitle">AI-powered vehicle damage &amp; insurance claim estimation</p>
+            <div class="auth-logo-icon">🚗</div>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Sign in to access your damage assessments and claim history</p>
         </div>
 
-        {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-        {% endfor %}
+        <!-- Error alert -->
+        {% if error %}
+        <div class="cs-alert cs-alert-error" style="margin-bottom:1.25rem;">
+            <span class="cs-alert-icon">❌</span>
+            <div class="cs-alert-body">{{ error }}</div>
+        </div>
         {% endif %}
 
-        <form method="post" action="{% url 'core:login' %}" class="auth-form" style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+        <!-- Sign-in form -->
+        <form method="POST" action="{% url 'core:login' %}">
             {% csrf_token %}
-            <div class="form-group" style="display:flex; flex-direction:column; gap:4px; text-align:left;">
-                <label for="id_email" style="font-size:0.85rem; font-weight:600; color:var(--text-muted, #94a3b8);">Email Address</label>
-                <input type="email" name="email" id="id_email" required placeholder="demo@claimsense.ai" class="form-control" style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(15,23,42,0.6); color:#fff; outline:none;">
+
+            <div class="cs-form-group" style="margin-bottom:1rem;">
+                <label class="cs-label" for="id_email">Email address</label>
+                <div class="cs-input-wrap">
+                    <span class="cs-input-icon">✉️</span>
+                    <input
+                        type="email"
+                        id="id_email"
+                        name="email"
+                        class="cs-input"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
             </div>
-            <div class="form-group" style="display:flex; flex-direction:column; gap:4px; text-align:left;">
-                <label for="id_password" style="font-size:0.85rem; font-weight:600; color:var(--text-muted, #94a3b8);">Password</label>
-                <input type="password" name="password" id="id_password" required placeholder="••••••••" class="form-control" style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(15,23,42,0.6); color:#fff; outline:none;">
+
+            <div class="cs-form-group" style="margin-bottom:1.5rem;">
+                <label class="cs-label" for="id_password">Password</label>
+                <div class="cs-input-wrap">
+                    <span class="cs-input-icon">🔒</span>
+                    <input
+                        type="password"
+                        id="id_password"
+                        name="password"
+                        class="cs-input"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button type="button" class="cs-input-action" id="togglePwd" aria-label="Toggle password">
+                        👁
+                    </button>
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; margin-top:4px; font-weight:600; border-radius:8px; cursor:pointer;">
-                Sign In with Credentials
+
+            <button type="submit" class="cs-btn cs-btn-primary cs-btn-full cs-btn-lg">
+                Sign In →
             </button>
         </form>
 
-        <div class="auth-divider" style="margin: 14px 0; display:flex; align-items:center; text-align:center; color:#64748b; font-size:0.8rem;">
-            <span style="flex:1; border-bottom:1px solid rgba(255,255,255,0.1);"></span>
-            <span style="padding:0 10px;">OR</span>
-            <span style="flex:1; border-bottom:1px solid rgba(255,255,255,0.1);"></span>
-        </div>
+        <!-- Divider -->
+        <div class="cs-divider">or continue with</div>
 
-        <!-- Google OAuth button -->
-        <a href="{% url 'google_login' %}" id="google-signin-btn" class="btn btn-google" style="margin-bottom:16px;">
-            <img src="{% static 'images/google-logo.svg' %}" alt="Google" class="google-logo" onerror="this.style.display='none'">
-            <span>Sign in with Google</span>
+        <!-- Google OAuth -->
+        <a href="{% url 'google_login' %}" class="cs-btn cs-btn-google cs-btn-full cs-btn-lg">
+            <img src="{% static 'images/google.svg' %}" alt="Google" width="18" height="18">
+            Continue with Google
         </a>
 
-        <!-- Quick Demo Credentials Fill -->
-        <div style="margin-top:10px; padding:10px; border-radius:8px; background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.2); font-size:0.82rem; text-align:left;">
-            <div style="font-weight:600; color:#60a5fa; margin-bottom:6px;">⚡ Quick Test Credentials:</div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#cbd5e1;">
-                <span><strong>User:</strong> demo@claimsense.ai</span>
-                <button type="button" onclick="fillCreds('demo@claimsense.ai', 'Demo@12345')" style="background:#2563eb; color:#fff; border:none; padding:2px 8px; border-radius:4px; font-size:0.75rem; cursor:pointer;">Auto-fill</button>
-            </div>
-            <div style="display:flex; justify-content:space-between; color:#cbd5e1;">
-                <span><strong>Admin:</strong> admin@claimsense.ai</span>
-                <button type="button" onclick="fillCreds('admin@claimsense.ai', 'Admin@12345')" style="background:#334155; color:#fff; border:none; padding:2px 8px; border-radius:4px; font-size:0.75rem; cursor:pointer;">Auto-fill</button>
-            </div>
+        <!-- Demo credentials -->
+        <div class="auth-demo-box">
+            <div class="auth-demo-label">🎓 Demo credentials</div>
+            <code>demo@claimsense.ai</code> / <code>demo1234</code>
         </div>
 
-        <script>
-            function fillCreds(email, pass) {
-                document.getElementById('id_email').value = email;
-                document.getElementById('id_password').value = pass;
-            }
-        </script>
+        <!-- Footer link -->
+        <p class="auth-footer-link">
+            New to ClaimSense AI? <a href="{% url 'google_login' %}">Sign up with Google →</a>
+        </p>
     </div>
 </div>
+
+<style>
+/* ── Auth page layout ───────────────────────────────────────────────── */
+.auth-page {
+    min-height: calc(100vh - var(--navbar-h));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+}
+.auth-glow {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(80px);
+    opacity: 0.6;
+}
+.auth-glow--blue {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%);
+    top: -100px; left: -100px;
+}
+.auth-glow--purple {
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%);
+    bottom: -80px; right: -80px;
+}
+
+/* ── Auth card ──────────────────────────────────────────────────────── */
+.auth-card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 2.5rem 2rem;
+    overflow: hidden;
+}
+.auth-accent-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+.auth-header { text-align: center; margin-bottom: 1.75rem; }
+.auth-logo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px; height: 56px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 8px 24px var(--color-primary-glow);
+}
+.auth-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+    background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.auth-subtitle { font-size: 0.875rem; color: var(--color-text-muted); line-height: 1.5; }
+
+/* ── Demo box ───────────────────────────────────────────────────────── */
+.auth-demo-box {
+    margin-top: 1.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-primary-subtle);
+    border: 1px solid var(--color-border-blue);
+    border-radius: var(--radius-md);
+    font-size: 0.82rem;
+    color: var(--color-primary-light);
+}
+.auth-demo-label { font-weight: 700; margin-bottom: 0.3rem; }
+.auth-demo-box code {
+    background: rgba(59,130,246,0.15);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-family: monospace;
+    color: #93c5fd;
+}
+
+/* ── Footer link ────────────────────────────────────────────────────── */
+.auth-footer-link {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+.auth-footer-link a { color: var(--color-primary-light); font-weight: 600; }
+.auth-footer-link a:hover { color: var(--color-primary); }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Password toggle
+const toggleBtn = document.getElementById('togglePwd');
+const pwdInput  = document.getElementById('id_password');
+if (toggleBtn && pwdInput) {
+    toggleBtn.addEventListener('click', () => {
+        const isText = pwdInput.type === 'text';
+        pwdInput.type = isText ? 'password' : 'text';
+        toggleBtn.textContent = isText ? '👁' : '🙈';
+    });
+}
+</script>
 {% endblock %}
