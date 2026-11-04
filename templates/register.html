@@ -1,38 +1,130 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Register - Vehicle Damage Detection{% endblock %}
+{% block title %}Create Account — ClaimSense AI{% endblock %}
 
 {% block content %}
-<div class="auth-container">
-    <div class="auth-card">
-        <h2>Create Account</h2>
-        
+<div class="auth-page">
+
+    <div class="auth-glow auth-glow--blue"></div>
+    <div class="auth-glow auth-glow--purple"></div>
+
+    <div class="auth-card cs-card animate-fadein">
+
+        <div class="auth-accent-bar"></div>
+
+        <div class="auth-header">
+            <div class="auth-logo-icon">🛡️</div>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Join ClaimSense AI and get instant AI-powered vehicle damage assessments</p>
+        </div>
+
         {% if error %}
-        <div class="alert alert-error">{{ error }}</div>
+        <div class="cs-alert cs-alert-error" style="margin-bottom:1.25rem;">
+            <span class="cs-alert-icon">❌</span>
+            <div class="cs-alert-body">{{ error }}</div>
+        </div>
         {% endif %}
-        
-        <form method="POST" action="{{ url_for('register') }}">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="cs-form-group" style="margin-bottom:1rem;">
+                <label class="cs-label" for="id_username">Username</label>
+                <div class="cs-input-wrap">
+                    <span class="cs-input-icon">👤</span>
+                    <input
+                        type="text"
+                        id="id_username"
+                        name="username"
+                        class="cs-input"
+                        placeholder="yourname"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
             </div>
-            
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" required>
+
+            <div class="cs-form-group" style="margin-bottom:1rem;">
+                <label class="cs-label" for="id_reg_email">Email address</label>
+                <div class="cs-input-wrap">
+                    <span class="cs-input-icon">✉️</span>
+                    <input
+                        type="email"
+                        id="id_reg_email"
+                        name="email"
+                        class="cs-input"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
             </div>
-            
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required minlength="6">
+
+            <div class="cs-form-group" style="margin-bottom:1.5rem;">
+                <label class="cs-label" for="id_reg_password">Password</label>
+                <div class="cs-input-wrap">
+                    <span class="cs-input-icon">🔒</span>
+                    <input
+                        type="password"
+                        id="id_reg_password"
+                        name="password"
+                        class="cs-input"
+                        placeholder="At least 6 characters"
+                        autocomplete="new-password"
+                        required
+                        minlength="6"
+                    >
+                    <button type="button" class="cs-input-action" id="toggleRegPwd" aria-label="Toggle password">👁</button>
+                </div>
             </div>
-            
-            <button type="submit" class="btn btn-primary">Register</button>
+
+            <button type="submit" class="cs-btn cs-btn-primary cs-btn-full cs-btn-lg">
+                Create Account →
+            </button>
         </form>
-        
-        <p class="auth-link">
-            Already have an account? <a href="{{ url_for('login') }}">Login here</a>
+
+        <p class="auth-footer-link" style="margin-top:1.25rem;">
+            Already have an account? <a href="{% url 'core:login' %}">Sign in →</a>
         </p>
     </div>
 </div>
+
+<style>
+.auth-page {
+    min-height: calc(100vh - var(--navbar-h));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+}
+.auth-glow { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px); opacity: 0.6; }
+.auth-glow--blue   { width:420px;height:420px; background:radial-gradient(circle,rgba(59,130,246,0.18) 0%,transparent 70%); top:-100px;left:-100px; }
+.auth-glow--purple { width:380px;height:380px; background:radial-gradient(circle,rgba(139,92,246,0.14) 0%,transparent 70%); bottom:-80px;right:-80px; }
+.auth-card { position:relative; width:100%; max-width:420px; padding:2.5rem 2rem; overflow:hidden; }
+.auth-accent-bar { position:absolute; top:0;left:0;right:0; height:3px; background:linear-gradient(90deg,var(--color-primary),var(--color-secondary)); border-radius:var(--radius-xl) var(--radius-xl) 0 0; }
+.auth-header { text-align:center; margin-bottom:1.75rem; }
+.auth-logo-icon { display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--color-primary),var(--color-secondary));font-size:1.5rem;margin-bottom:1rem;box-shadow:0 8px 24px var(--color-primary-glow); }
+.auth-title { font-family:var(--font-display);font-size:1.6rem;font-weight:800;margin-bottom:0.4rem;background:linear-gradient(135deg,#f1f5f9,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.auth-subtitle { font-size:0.875rem;color:var(--color-text-muted);line-height:1.5; }
+.auth-footer-link { text-align:center;font-size:0.875rem;color:var(--color-text-muted); }
+.auth-footer-link a { color:var(--color-primary-light);font-weight:600; }
+.auth-footer-link a:hover { color:var(--color-primary); }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const toggleRegBtn = document.getElementById('toggleRegPwd');
+const regPwdInput  = document.getElementById('id_reg_password');
+if (toggleRegBtn && regPwdInput) {
+    toggleRegBtn.addEventListener('click', () => {
+        const isText = regPwdInput.type === 'text';
+        regPwdInput.type = isText ? 'password' : 'text';
+        toggleRegBtn.textContent = isText ? '👁' : '🙈';
+    });
+}
+</script>
 {% endblock %}
