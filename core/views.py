@@ -186,10 +186,26 @@ def image_result(request, pk):
 
     estimate = insight.claim_estimates.first()
 
+    # Pull extended YOLO detection data from raw_gemini_response if available
+    raw = insight.raw_gemini_response if isinstance(insight.raw_gemini_response, dict) else {}
+    detections = raw.get("detections", [])
+    all_parts = raw.get("all_parts", [])
+    num_detections = raw.get("num_detections", 0)
+    damage_coverage = raw.get("damage_coverage", 0.0)
+    severity_score = raw.get("severity_score", 0.0)
+    annotated_image_b64 = raw.get("annotated_image_b64")
+    repair_recommendation = raw.get("repair_recommendation", "")
+    component_analysis = raw.get("component_analysis", "")
+    urgency = raw.get("urgency", "routine")
+    estimated_repair_time = raw.get("estimated_repair_time", "")
+    source = raw.get("source", "gemini_only")
+    is_trained_model = raw.get("is_trained_model", False)
+
     return JsonResponse({
         "success": True,
         "ready": True,
         "status": "analyzed",
+        # Core fields (unchanged)
         "damaged_part": insight.detected_part,
         "damage_type": insight.damage_type,
         "severity": insight.severity,
@@ -198,6 +214,19 @@ def image_result(request, pk):
         "estimated_cost": float(estimate.estimated_cost) if estimate else 0,
         "currency": estimate.currency if estimate else "INR",
         "image_url": vi.image_url or (vi.image.url if vi.image else ""),
+        # Extended YOLO detection fields
+        "detections": detections,
+        "all_parts": all_parts,
+        "num_detections": num_detections,
+        "damage_coverage": damage_coverage,
+        "severity_score": severity_score,
+        "annotated_image_b64": annotated_image_b64,
+        "repair_recommendation": repair_recommendation,
+        "component_analysis": component_analysis,
+        "urgency": urgency,
+        "estimated_repair_time": estimated_repair_time,
+        "analysis_source": source,
+        "is_trained_model": is_trained_model,
     })
 
 

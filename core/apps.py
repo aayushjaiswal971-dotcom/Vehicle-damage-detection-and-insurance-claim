@@ -1,19 +1,35 @@
 """
-core/apps.py — AppConfig for the core Django application.
+core/apps.py — AppConfig for the core application.
+
+Responsibilities at startup:
+  1. Connect allauth social account signals.
+  2. Pre-load the custom YOLO damage detection model so the first
+     request doesn't pay the loading penalty.
 """
 
 from django.apps import AppConfig
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class CoreConfig(AppConfig):
-    name = "core"
     default_auto_field = "django.db.models.BigAutoField"
-    verbose_name = "Vehicle Damage Core"
+    name = "core"
 
     def ready(self):
-        # Register the post_save signal for VehicleImage → Gemini
-        import core.signals  # noqa: F401
-
-        # Connect allauth social signals for Google profile sync
+        # 1. Connect allauth signals
         from core.signals import connect_allauth_signals
         connect_allauth_signals()
+
+        # 2. Pre-load the YOLO damage detector (non-blocking — logs if not yet trained)
+        try:
+            from core.services.detector_service import load_model_at_startup
+            load_model_at_startup()
+        except Exception as exc:
+            # Never crash Django startup because of model loading
+            logger.warning(
+                "YOLO model could not be pre-loaded at startup: %s. "
+                "It will be loaded on first request instead.",
+                exc,
+            )

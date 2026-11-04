@@ -74,10 +74,23 @@
             </div>
 
             <div id="resultCard" class="result-card" style="display:none;">
-                <h3>🔍 Assessment Results</h3>
+                <h3>🔍 AI Damage Assessment Results</h3>
+
+                <!-- Model badge -->
+                <div id="modelBadge" style="margin-bottom:12px; font-size:0.78rem;"></div>
+
+                <!-- Annotated image with bounding boxes -->
+                <div id="annotatedImgWrapper" style="display:none; margin-bottom:16px; position:relative;">
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">📦 Detected damage regions (bounding boxes from YOLOv8):</p>
+                    <img id="annotatedImg" src="" alt="Detected damage" style="max-width:100%; border-radius:10px; border:2px solid var(--accent);">
+                </div>
+
+                <!-- Detection chips -->
+                <div id="detectionChips" style="display:none; margin-bottom:14px; flex-wrap:wrap; gap:6px;"></div>
+
                 <div class="result-grid">
                     <div class="result-item">
-                        <span class="result-label">Damaged Part</span>
+                        <span class="result-label">Primary Damage</span>
                         <span class="result-value" id="resDamagedPart">—</span>
                     </div>
                     <div class="result-item">
@@ -92,12 +105,29 @@
                         <span class="result-label">AI Confidence</span>
                         <span class="result-value" id="resConfidence">—</span>
                     </div>
+                    <div class="result-item">
+                        <span class="result-label">Damage Coverage</span>
+                        <span class="result-value" id="resCoverage">—</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Repair Time</span>
+                        <span class="result-value" id="resRepairTime">—</span>
+                    </div>
                     <div class="result-item result-item--wide">
                         <span class="result-label">Estimated Claim</span>
                         <span class="result-value cost" id="resCost">—</span>
                     </div>
                 </div>
-                <p class="result-notes" id="resNotes"></p>
+
+                <!-- Damage notes -->
+                <p class="result-notes" id="resNotes" style="margin-top:10px;"></p>
+
+                <!-- Repair recommendation (from Gemini) -->
+                <div id="resRepairBlock" style="display:none; margin-top:12px; padding:10px 14px; background:rgba(255,255,255,0.05); border-radius:8px; border-left:3px solid var(--accent); font-size:0.85rem;">
+                    <strong>🔧 Repair Recommendation:</strong>
+                    <p id="resRepairRec" style="margin:6px 0 0;"></p>
+                </div>
+
                 <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
                     <a id="btnEstimatorLink" href="{% url 'core:claim_estimator' %}" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
                         <span>🧮</span> Open in Claim Estimator &amp; Benchmark →
@@ -310,7 +340,7 @@ async function submitImage(file, base64Data) {
     }
 
     // Poll for result
-    showLoading('Analysing with Gemini AI…');
+    showLoading('🤖 Running YOLOv8 damage detection…');
     await pollResult(vehicleImageId);
 }
 
@@ -354,13 +384,77 @@ function showResult(data) {
         data.estimated_cost ? `₹${Number(data.estimated_cost).toLocaleString('en-IN')}` : '—';
     document.getElementById('resNotes').textContent = data.notes || '';
 
+    // ── Coverage ──────────────────────────────────────────────────────────────
+    const covEl = document.getElementById('resCoverage');
+    if (covEl) {
+        covEl.textContent = data.damage_coverage ? `${(data.damage_coverage * 100).toFixed(1)}%` : '—';
+    }
+
+    // ── Repair time ───────────────────────────────────────────────────────────
+    const rtEl = document.getElementById('resRepairTime');
+    if (rtEl) {
+        rtEl.textContent = data.estimated_repair_time || '—';
+    }
+
+    // ── Repair recommendation (Gemini) ────────────────────────────────────────
+    if (data.repair_recommendation) {
+        const repBlock = document.getElementById('resRepairBlock');
+        const repRec   = document.getElementById('resRepairRec');
+        if (repBlock && repRec) {
+            repRec.textContent = data.repair_recommendation;
+            repBlock.style.display = '';
+        }
+    }
+
+    // ── Model badge ───────────────────────────────────────────────────────────
+    const badgeEl = document.getElementById('modelBadge');
+    if (badgeEl) {
+        if (data.is_trained_model) {
+            badgeEl.innerHTML = `<span style="background:#0d9e6e22;color:#0d9e6e;padding:3px 10px;border-radius:20px;border:1px solid #0d9e6e44;">✅ Custom YOLOv8 Trained Model + Gemini Report</span>`;
+        } else if (data.analysis_source && data.analysis_source.includes('gemini_only')) {
+            badgeEl.innerHTML = `<span style="background:#e6890022;color:#e68900;padding:3px 10px;border-radius:20px;border:1px solid #e6890044;">⚠️ Gemini-Only (YOLO model not yet trained)</span>`;
+        } else {
+            badgeEl.innerHTML = `<span style="background:#5e6ad222;color:#5e6ad2;padding:3px 10px;border-radius:20px;border:1px solid #5e6ad244;">🔄 Generic YOLO Fallback + Gemini Report</span>`;
+        }
+    }
+
+    // ── Annotated image with bounding boxes ────────────────────────────────────
+    if (data.annotated_image_b64) {
+        const imgEl = document.getElementById('annotatedImg');
+        const wrapper = document.getElementById('annotatedImgWrapper');
+        if (imgEl && wrapper) {
+            imgEl.src = `data:image/jpeg;base64,${data.annotated_image_b64}`;
+            wrapper.style.display = '';
+        }
+    }
+
+    // ── Detection chips (all detected parts) ──────────────────────────────────
+    const chipsContainer = document.getElementById('detectionChips');
+    if (chipsContainer && data.detections && data.detections.length > 0) {
+        chipsContainer.style.display = 'flex';
+        chipsContainer.innerHTML = '';
+        data.detections.slice(0, 8).forEach(det => {
+            const chip = document.createElement('span');
+            chip.style.cssText = 'padding:3px 10px;background:rgba(255,255,255,0.08);border-radius:20px;font-size:0.78rem;border:1px solid rgba(255,255,255,0.15);';
+            chip.textContent = `${capitalise(det.class_name)} ${(det.confidence * 100).toFixed(0)}%`;
+            chipsContainer.appendChild(chip);
+        });
+        if (data.num_detections > 8) {
+            const more = document.createElement('span');
+            more.style.cssText = 'padding:3px 10px;background:rgba(255,255,255,0.04);border-radius:20px;font-size:0.78rem;color:var(--text-muted);';
+            more.textContent = `+${data.num_detections - 8} more`;
+            chipsContainer.appendChild(more);
+        }
+    }
+
+    // ── Estimator link ────────────────────────────────────────────────────────
     const btnLink = document.getElementById('btnEstimatorLink');
     if (btnLink) {
         const p = new URLSearchParams({
             damaged_part: data.damaged_part || 'bumper',
-            damage_type: data.damage_type || 'dent',
-            severity: data.severity || 'moderate',
-            notes: data.notes || '',
+            damage_type:  data.damage_type  || 'dent',
+            severity:     data.severity     || 'moderate',
+            notes:        data.notes        || '',
         });
         btnLink.href = `{% url "core:claim_estimator" %}?${p.toString()}`;
     }

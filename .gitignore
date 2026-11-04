@@ -65,9 +65,10 @@ Thumbs.db
 
 # Dataset
 Car Damage Detection.v1i.yolov8/
+models/dataset/
 
 # Django
 django_app/staticfiles/
 *.pyc
 db.sqlite3
-media/
+media/

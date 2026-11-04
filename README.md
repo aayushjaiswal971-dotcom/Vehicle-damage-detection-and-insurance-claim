@@ -1,377 +1,159 @@
-# Vehicle Damage Detection and Cost Estimation System
+# ClaimSense AI — Vehicle Damage Detection & Insurance Claim Platform
 
-A complete full-stack web application for automated vehicle damage assessment using deep learning. The system detects damaged vehicle parts, estimates severity levels, and predicts repair costs.
+An AI-powered vehicle damage assessment and insurance claim estimation platform that pairs a **custom-trained YOLOv8 deep learning model** with **Google Gemini AI** for multimodal damage explanation and claim reporting.
 
-## Features
+---
 
-### User Authentication
-- User registration with email validation
-- Secure password hashing (SHA-256)
-- Login/logout functionality
-- Session management
-- Duplicate email prevention
+## 🚀 Key Capabilities
 
-### Damage Assessment Pipeline
-1. **Image Preprocessing** (OpenCV)
-   - Resizing to 640x640
-   - Bilateral filtering for noise reduction
-   - CLAHE contrast enhancement
+- **Custom YOLOv8 Deep Learning Model:** Real-time damage detection (`dent`, `scratch`, `crack`, `glass_shatter`, `lamp_broken`, `tire_flat`) trained on the CarDD vehicle damage benchmark.
+- **Bounding Box & Mask Visualizer:** Visual bounding boxes with class confidence chips drawn dynamically on the dashboard.
+- **Damage Severity Assessment:** Evaluates damage surface coverage, count, and structural risk (`minor`, `moderate`, `severe`).
+- **Insurance Claim Breakdown & Benchmarking:** Itemized cost calculation covering parts, labor hours, paint respray, consumables, and 18% GST with industry benchmark comparisons.
+- **Google Gemini Multimodal Explanation Layer:** Structured damage analysis, claim narratives, repair recommendations, and multi-turn conversational AI consultant with multi-key failover rotation.
+- **Full-Stack Django Architecture:** Django 4.2+ backend with email & Google OAuth login, async-style polling upload, SQLite/PostgreSQL support, and S3 media storage.
 
-2. **Damage Detection** (YOLOv8)
-   - Detects damaged regions
-   - Identifies vehicle parts (bumper, door, hood, fender, windshield)
-   - Bounding box localization
+---
 
-3. **Segmentation** (Mask R-CNN)
-   - Pixel-level damage segmentation
-   - Precise damage area calculation
-   - Mask refinement
+## 🏛️ System Architecture
 
-4. **Feature Extraction**
-   - Bounding box area metrics
-   - Damage ratio calculation
-   - Shape irregularity analysis
-   - Texture features (intensity, edges)
+```mermaid
+flowchart TD
+    User["Vehicle Image (File / Live Camera)"] --> Upload["Django Upload API (/upload/)"]
+    Upload --> Signal["post_save Signal Pipeline (signals.py)"]
+    Signal --> YOLO["Custom YOLOv8 Deep Learning Model (best.pt)"]
+    YOLO --> Boxes["Bounding Boxes, Classes & Confidences"]
+    Boxes --> Severity["Severity & Coverage Analysis"]
+    Boxes --> Cost["Insurance Cost Breakdown Engine"]
+    Boxes & Severity & Cost --> Gemini["Gemini AI Multimodal Consultant"]
+    Gemini --> Report["Damage Narrative & Repair Recommendation"]
+    Report & Boxes --> DB[("Django Database (DamageInsight + ClaimEstimate)")]
+    DB --> Dashboard["Interactive Dashboard & Claim Estimator"]
+```
 
-5. **Severity Classification** (LightGBM)
-   - Minor: < 5% damage (₹5,000 - ₹15,000)
-   - Moderate: 5-15% damage (₹15,000 - ₹50,000)
-   - Severe: > 15% damage (₹50,000+)
+---
 
-6. **Cost Estimation** (XGBoost)
-   - Regression-based cost prediction
-   - Part-specific multipliers
-   - Multiple damage adjustments
-
-### Dashboard Features
-- Image upload interface
-- Real-time damage analysis
-- Assessment history tracking
-- Detailed results display
-- Responsive design
-
-## Project Structure
+## 📁 Project Directory Structure
 
 ```
 .
-├── app.py                          # Flask application
-├── config.py                       # Configuration settings
-├── requirements.txt                # Python dependencies
-├── train_yolov8.py                # YOLOv8 training script
-├── train_models.py                # Severity & cost model training
-├── database/
-│   └── db_manager.py              # Database operations
-├── models/
-│   ├── preprocessing.py           # Image preprocessing
-│   ├── damage_detector.py         # YOLOv8 detection
-│   ├── segmentation.py            # Mask R-CNN segmentation
-│   ├── feature_extractor.py       # Feature extraction
-│   ├── severity_estimator.py      # Severity classification
-│   ├── cost_estimator.py          # Cost estimation
-│   └── pipeline.py                # Complete pipeline
-├── templates/
-│   ├── base.html                  # Base template
-│   ├── login.html                 # Login page
-│   ├── register.html              # Registration page
-│   └── dashboard.html             # Dashboard page
-├── static/
-│   └── css/
-│       └── style.css              # Styling
-└── Car Damage Detection.v1i.yolov8/  # YOLOv8 dataset
-    ├── data.yaml
-    ├── train/
-    ├── valid/
-    └── test/
+├── manage.py                          # Django management entry point
+├── django_app/                        # Django configuration & settings
+│   ├── settings.py                    # Multi-key Gemini, DB, S3, Cache
+│   └── urls.py                        # Root URL routing
+├── core/                              # Core Django Application
+│   ├── models.py                      # User, VehicleImage, DamageInsight, ClaimEstimate
+│   ├── views.py                       # Dashboard, Upload, Result polling, Estimator, Chat
+│   ├── signals.py                     # Post-save trigger: YOLO -> Gemini pipeline
+│   ├── forms.py                       # Image upload form
+│   └── services/
+│       ├── detector_service.py        # Django bridge to custom YOLOv8 model
+│       ├── gemini_client.py           # Multi-key failover manager with cooldown rotation
+│       ├── gemini_service.py          # Claim breakdown calculations
+│       └── gemini_report_service.py   # Gemini report generator from YOLO detections
+├── models/                            # Custom Deep Learning Modules
+│   ├── weights/                       # Model checkpoints
+│   │   └── best.pt                    # Custom trained YOLOv8s weights (CarDD benchmark)
+│   ├── evaluation/                    # Real evaluation metrics & curves
+│   │   ├── metrics.json               # Official test set benchmark metrics
+│   │   ├── confusion_matrix.png       # Normalized confusion matrix
+│   │   ├── precision_recall_curve.png # Precision-recall curves
+│   │   └── f1_curve.png               # F1 confidence curve
+│   ├── inference.py                   # Singleton YOLO damage detector & visualizer
+│   ├── dataset_setup.py               # Dataset acquisition utility (Roboflow / Hugging Face)
+│   ├── train.py                       # YOLOv8s training script
+│   ├── train_severity.py              # LightGBM severity classifier
+│   └── evaluate.py                    # Metric calculation script
+├── templates/                         # HTML UI Templates
+│   ├── dashboard.html                 # Vehicle image upload, bounding boxes & results
+│   ├── claim_estimator.html           # ROI benchmark & interactive repair calculator
+│   ├── login.html                     # Auth login (Email / Google OAuth)
+│   └── base.html                      # Layout shell & AI Assistant chat drawer
+├── static/                            # CSS stylesheets & uploaded media
+├── test_system.py                     # 7-step end-to-end integration test suite
+├── DATASET_SETUP.md                   # Complete dataset guide
+├── MODEL_TRAINING.md                  # Model training and fine-tuning instructions
+├── MODEL_EVALUATION.md                # Authentic model evaluation metrics
+└── requirements.txt                   # Project Python dependencies
 ```
 
-## Installation
+---
 
-### Prerequisites
-- Python 3.8+
-- pip package manager
-- (Optional) CUDA-enabled GPU for faster training
+## ⚡ Quickstart Guide
 
-### Setup Steps
+### 1. Prerequisites & Environment Setup
 
-1. **Clone or navigate to the project directory**
+Clone and install dependencies in your virtual environment:
 
-2. **Install dependencies**
 ```bash
+git clone https://github.com/aayushjaiswal971-dotcom/Vehicle-damage-detection-and-insurance-claim.git
+cd Vehicle-damage-detection-and-insurance-claim
+
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-3. **Verify dataset structure**
-Ensure the YOLOv8 dataset is in the correct location:
-```
-Car Damage Detection.v1i.yolov8/
-├── data.yaml
-├── train/
-│   ├── images/
-│   └── labels/
-├── valid/
-│   ├── images/
-│   └── labels/
-└── test/
-    ├── images/
-    └── labels/
+### 2. Configure Environment (`.env`)
+
+A `.env` file should be present in the project root:
+```env
+SECRET_KEY=django-insecure-vehicle-damage-dev-key-!#2026-local
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1,*
+
+# Google Gemini API Keys (Automatic 3-Key Failover Rotation)
+GEMINI_API_KEY_1=your_gemini_api_key_1
+GEMINI_API_KEY_2=your_gemini_api_key_2
+GEMINI_API_KEY_3=your_gemini_api_key_3
 ```
 
-## Training Models
+### 3. Verify System Health
 
-### 1. Train YOLOv8 Detection Model
+Run the complete 7-step test suite:
+```bash
+python test_system.py
+```
+Expected output:
+```
+=================================================================
+  TEST SUMMARY
+=================================================================
+  Environment & Torch             : PASSED [OK]
+  YOLOv8 Model & Weights          : PASSED [OK]
+  Severity Module                 : PASSED [OK]
+  Insurance Cost Module           : PASSED [OK]
+  Gemini Failover Setup           : PASSED [OK]
+  Django ORM Stack                : PASSED [OK]
+  Detector Service Integration    : PASSED [OK]
+=================================================================
+  ALL TESTS PASSED! System is fully functional and ready.
+```
+
+### 4. Run the Application
+
+Apply migrations and launch the development server:
 
 ```bash
-python train_yolov8.py
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
 ```
 
-This will:
-- Load pretrained YOLOv8n weights
-- Train on the vehicle damage dataset
-- Save best model to `models/yolov8_damage.pt`
-- Training takes ~30-60 minutes on CPU, ~10-15 minutes on GPU
+Open your browser to:
+[http://127.0.0.1:8000](http://127.0.0.1:8000)
 
-**Training Parameters:**
-- Epochs: 50
-- Image size: 640x640
-- Batch size: 16
-- Early stopping: 10 epochs
+---
 
-### 2. Train Severity & Cost Models
+## 🎯 Model Benchmark Summary
 
-```bash
-python train_models.py
-```
+| Metric | Bounding Box Detection | Instance Mask Segmentation |
+|---|---|---|
+| **mAP@50** | **75.84%** | **75.90%** |
+| **mAP@50-95** | **58.93%** | **57.00%** |
+| **Precision** | **76.84%** | **77.40%** |
+| **Recall** | **68.27%** | **68.70%** |
+| **Inference Latency** | **7.7 ms** (RTX 3050 GPU) | ~60 ms |
 
-This will:
-- Generate synthetic training data (2000 samples)
-- Train LightGBM severity classifier
-- Train XGBoost cost regressor
-- Save models to `models/` directory
-
-**Output:**
-- `models/severity_lgb.txt` - Severity classification model
-- `models/cost_xgb.json` - Cost regression model
-
-**Note:** For production use, replace synthetic data with real labeled data from your damage assessment records.
-
-## Running the Application
-
-### Start the Flask Server
-
-```bash
-python app.py
-```
-
-The application will:
-1. Initialize the database
-2. Load all trained models
-3. Start the web server on `http://localhost:5000`
-
-### Access the Application
-
-1. Open browser and navigate to `http://localhost:5000`
-2. Register a new account
-3. Login with your credentials
-4. Upload vehicle images for damage assessment
-
-## Usage Guide
-
-### Registration
-1. Click "Register" on the homepage
-2. Enter username, email, and password
-3. Submit to create account
-
-### Login
-1. Enter registered email and password
-2. Click "Login" to access dashboard
-
-### Damage Assessment
-1. Click "Choose an image" to select a vehicle photo
-2. Preview the selected image
-3. Click "Analyze Damage" to start assessment
-4. View results:
-   - Damaged part (bumper, door, hood, etc.)
-   - Severity level (Minor, Moderate, Severe)
-   - Damage ratio (percentage)
-   - Estimated repair cost (₹)
-
-### View History
-- All assessments are saved to your account
-- View past assessments in the history table
-- Track damage trends over time
-
-## Database Schema
-
-### Users Table
-```sql
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL,
-    email TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-### Prediction History Table
-```sql
-CREATE TABLE prediction_history (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    image_path TEXT NOT NULL,
-    damaged_part TEXT,
-    severity_level TEXT,
-    damage_ratio REAL,
-    estimated_cost REAL,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users (id)
-);
-```
-
-## API Endpoints
-
-### Authentication
-- `GET /` - Home page (redirects to login/dashboard)
-- `GET /register` - Registration page
-- `POST /register` - Create new account
-- `GET /login` - Login page
-- `POST /login` - Authenticate user
-- `GET /logout` - Logout user
-
-### Dashboard
-- `GET /dashboard` - Main dashboard
-- `POST /upload` - Upload and analyze image
-- `GET /history` - Get user's assessment history (JSON)
-
-## Model Performance
-
-### YOLOv8 Detection
-- Trained on vehicle damage dataset
-- Detects 6 classes: bumper, door, hood, fender, windshield, damage
-- Real-time inference (~50ms per image on GPU)
-
-### Severity Classification
-- 3-class classification (Minor, Moderate, Severe)
-- Rule-based fallback using damage ratio thresholds
-- Accuracy depends on training data quality
-
-### Cost Estimation
-- Regression model predicting repair costs
-- Cost ranges:
-  - Minor: ₹5,000 - ₹15,000
-  - Moderate: ₹15,000 - ₹50,000
-  - Severe: ₹50,000 - ₹100,000
-- Adjusts for part type and multiple damages
-
-## Configuration
-
-Edit `config.py` to customize:
-
-```python
-# File upload settings
-MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
-
-# Cost ranges (INR)
-COST_RANGES = {
-    'Minor': (5000, 15000),
-    'Moderate': (15000, 50000),
-    'Severe': (50000, 100000)
-}
-
-# Severity thresholds
-SEVERITY_THRESHOLDS = {
-    'Minor': 0.05,      # < 5% damage
-    'Moderate': 0.15,   # 5-15% damage
-    'Severe': 0.15      # > 15% damage
-}
-```
-
-## Error Handling
-
-The system includes comprehensive error handling:
-- Invalid file types rejected
-- Missing models use fallback methods
-- Database errors caught and reported
-- Network errors handled gracefully
-- User-friendly error messages
-
-## Security Features
-
-- Password hashing (SHA-256)
-- Session-based authentication
-- SQL injection prevention (parameterized queries)
-- File upload validation
-- CSRF protection (Flask built-in)
-
-## Performance Optimization
-
-- Models loaded once at startup
-- Efficient image preprocessing
-- Batch processing support
-- Database connection pooling
-- Static file caching
-
-## Troubleshooting
-
-### Models not loading
-- Ensure models are trained and saved in `models/` directory
-- Check file paths in `config.py`
-- System will use fallback methods if models missing
-
-### Database errors
-- Check write permissions for `database/` directory
-- Verify SQLite is installed
-- Database auto-creates on first run
-
-### Upload errors
-- Verify `static/uploads/` directory exists
-- Check file size limits
-- Ensure allowed file extensions
-
-### Training issues
-- Verify dataset structure matches YOLOv8 format
-- Check `data.yaml` paths are correct
-- Ensure sufficient disk space
-- For GPU training, verify CUDA installation
-
-## Future Enhancements
-
-- [ ] Real-time video damage detection
-- [ ] Multi-angle damage assessment
-- [ ] Insurance claim integration
-- [ ] Mobile app development
-- [ ] Advanced damage classification (scratch, dent, crack)
-- [ ] Part replacement recommendations
-- [ ] Repair shop locator
-- [ ] PDF report generation
-
-## Technologies Used
-
-- **Backend:** Flask, Python 3.8+
-- **Database:** SQLite3
-- **Deep Learning:** PyTorch, YOLOv8, Mask R-CNN
-- **ML Models:** LightGBM, XGBoost
-- **Image Processing:** OpenCV, PIL
-- **Frontend:** HTML5, CSS3, JavaScript
-- **Data Science:** NumPy, Pandas, scikit-learn
-
-## License
-
-This project is for educational and demonstration purposes.
-
-## Support
-
-For issues or questions:
-1. Check the troubleshooting section
-2. Verify all dependencies are installed
-3. Ensure models are properly trained
-4. Check console logs for detailed error messages
-
-## Acknowledgments
-
-- YOLOv8 by Ultralytics
-- Mask R-CNN by Facebook AI Research
-- Dataset from Roboflow
-- Flask web framework
-- PyTorch deep learning library
+Detailed documentation:
+- [DATASET_SETUP.md](DATASET_SETUP.md) — Dataset classes, preparation, and download
+- [MODEL_TRAINING.md](MODEL_TRAINING.md) — GPU acceleration, training hyperparameters, and commands
+- [MODEL_EVALUATION.md](MODEL_EVALUATION.md) — Full per-class curves and baseline comparisons

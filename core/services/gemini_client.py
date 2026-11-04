@@ -26,6 +26,9 @@ logger = logging.getLogger(__name__)
 # Error keywords that trigger key failover
 FAILOVER_ERROR_KEYWORDS = (
     "429",
+    "503",
+    "unavailable",
+    "high demand",
     "resource_exhausted",
     "quota",
     "rate limit",
@@ -236,7 +239,7 @@ class GeminiClientManager:
         image_bytes: Optional[bytes] = None,
         mime_type: str = "image/jpeg",
         image_url: Optional[str] = None,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash",
         temperature: float = 0.1,
         max_output_tokens: int = 512,
         system_instruction: Optional[str] = None,
@@ -276,7 +279,7 @@ class GeminiClientManager:
         self,
         messages: List[Dict[str, str]],
         system_instruction: Optional[str] = None,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash",
         temperature: float = 0.7,
         max_output_tokens: int = 1024,
     ) -> str:
