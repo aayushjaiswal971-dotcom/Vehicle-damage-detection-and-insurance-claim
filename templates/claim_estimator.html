@@ -376,6 +376,9 @@
     border-color: var(--color-border-purple);
     background: linear-gradient(135deg, rgba(17,24,39,0.9) 0%, rgba(30,27,75,0.35) 100%);
 }
+.ai-panel .panel-header { border-bottom-color: rgba(139, 92, 246, 0.2); }
+.ai-panel .panel-title { font-size: 1rem; }
+.plan-heading { font-size: 0.85rem; font-weight: 700; color: var(--color-text); margin-top: 1rem; }
 .ai-pill {
     display: inline-flex;
     align-items: center;
@@ -675,8 +678,8 @@
 
             <!-- AI Recommendations Panel -->
             <div class="glass-card ai-panel">
-                <div class="panel-header" style="border-bottom-color:rgba(139,92,246,0.2);">
-                    <h3 class="panel-title" style="font-size:1rem;"><span>🤖</span> AI Claim &amp; Repair Recommendations</h3>
+                <div class="panel-header">
+                    <h3 class="panel-title"><span>🤖</span> AI Claim &amp; Repair Recommendations</h3>
                     <div class="ai-pill">Gemini Insights</div>
                 </div>
 
@@ -693,7 +696,7 @@
                     </p>
                 </div>
 
-                <div style="font-size:0.85rem; font-weight:700; color:var(--color-text); margin-top:1rem;">📋 Recommended Action Plan:</div>
+                <div class="plan-heading">📋 Recommended Action Plan:</div>
                 <ul class="checklist-list">
                     <li class="checklist-item"><div class="check-icon">✓</div><span><strong>Document damage:</strong> Capture 4 corner photos and close-up angles showing paint depth.</span></li>
                     <li class="checklist-item"><div class="check-icon">✓</div><span><strong>Deductible Check:</strong> Standard ₹1,000–₹2,000 compulsory deductible applies; claim is favorable.</span></li>

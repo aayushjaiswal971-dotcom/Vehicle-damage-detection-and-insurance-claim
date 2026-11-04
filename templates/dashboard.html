@@ -225,6 +225,13 @@
     .history-table-wrap { overflow-x: auto; border-radius: var(--radius-lg); }
     .history-table { min-width: 580px; }
 }
+
+/* ── Annotated image wrapper & results ──────────────────────────────── */
+.model-badge-wrap { margin-bottom: 0.75rem; }
+.annotated-wrap   { margin-bottom: 1rem; }
+.annotated-label  { font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 0.4rem; }
+.annotated-img    { max-width: 100%; border-radius: var(--radius-md); border: 2px solid var(--color-border-blue); }
+.result-error     { margin-top: 1rem; }
 </style>
 {% endblock %}
 
@@ -314,12 +321,12 @@
                 <h3>🔍 AI Damage Assessment Results</h3>
 
                 <!-- Model badge -->
-                <div id="modelBadge" style="margin-bottom:0.75rem;"></div>
+                <div id="modelBadge" class="model-badge-wrap"></div>
 
                 <!-- Annotated image -->
-                <div id="annotatedImgWrapper" style="display:none; margin-bottom:1rem;">
-                    <p style="font-size:0.8rem; color:var(--color-text-muted); margin-bottom:0.4rem;">📦 Detected damage regions (bounding boxes from YOLOv8):</p>
-                    <img id="annotatedImg" src="" alt="Detected damage" style="max-width:100%; border-radius:var(--radius-md); border:2px solid var(--color-border-blue);">
+                <div id="annotatedImgWrapper" class="annotated-wrap" style="display:none;">
+                    <p class="annotated-label">📦 Detected damage regions (YOLOv8 bounding boxes):</p>
+                    <img id="annotatedImg" src="" alt="Detected damage" class="annotated-img">
                 </div>
 
                 <!-- Detection chips -->
@@ -373,7 +380,7 @@
             </div>
 
             <!-- Error state -->
-            <div id="errorState" class="cs-alert cs-alert-error" style="display:none; margin-top:1rem;"></div>
+            <div id="errorState" class="cs-alert cs-alert-error result-error" style="display:none;"></div>
         </div>
     </div>
 

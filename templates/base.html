@@ -41,7 +41,7 @@
                     {% if user.avatar_url %}
                         <img src="{{ user.avatar_url }}" alt="avatar" class="cs-user-avatar">
                     {% else %}
-                        <div class="cs-avatar" style="width:32px;height:32px;font-size:0.8rem;">
+                        <div class="cs-avatar cs-avatar-sm">
                             {{ user.display_name|first|upper }}
                         </div>
                     {% endif %}
