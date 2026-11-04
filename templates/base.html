@@ -5,57 +5,161 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Vehicle Damage Detection{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}AI-powered vehicle damage detection and insurance claim estimation.{% endblock %}">
+
+    <!-- Fonts: Inter (body) + Plus Jakarta Sans (display) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
     {% load static %}
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container nav-inner">
-            <a href="{% url 'core:index' %}" class="nav-brand">
-                <span class="brand-icon">🚗</span>
-                <span class="brand-text">ClaimSense AI</span>
-            </a>
-            <div class="nav-links">
-                <a href="{% url 'core:claim_estimator' %}" class="nav-link" id="nav-claim-estimator">🧮 Claim Estimator</a>
-                {% if user.is_authenticated %}
+
+<!-- ── Ambient background layer ── -->
+<div class="page-bg dot-pattern"></div>
+
+<!-- ── Navbar ───────────────────────────────────────────────────────────── -->
+<nav class="cs-navbar">
+    <div class="container cs-nav-inner">
+
+        <!-- Logo -->
+        <a href="{% url 'core:index' %}" class="cs-nav-logo">
+            <div class="cs-logo-icon">🚗</div>
+            <span class="cs-logo-text">ClaimSense AI</span>
+        </a>
+
+        <!-- Desktop links -->
+        <div class="cs-nav-links">
+            <a href="{% url 'core:claim_estimator' %}" class="cs-nav-link" id="nav-claim-estimator">🧮 Claim Estimator</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:dashboard' %}" class="cs-nav-link" id="nav-dashboard">📊 Dashboard</a>
+                <div class="cs-nav-auth">
                     {% if user.avatar_url %}
-                        <img src="{{ user.avatar_url }}" alt="avatar" class="user-avatar">
+                        <img src="{{ user.avatar_url }}" alt="avatar" class="cs-user-avatar">
+                    {% else %}
+                        <div class="cs-avatar" style="width:32px;height:32px;font-size:0.8rem;">
+                            {{ user.display_name|first|upper }}
+                        </div>
                     {% endif %}
-                    <span class="nav-username">{{ user.display_name }}</span>
-                    <a href="{% url 'core:dashboard' %}" class="nav-link">Dashboard</a>
-                    <a href="{% url 'core:logout' %}" class="btn btn-outline btn-sm">Sign Out</a>
-                {% else %}
-                    <a href="{% url 'core:login' %}" class="btn btn-primary btn-sm">Sign In</a>
-                {% endif %}
-            </div>
+                    <span class="cs-nav-username">{{ user.display_name }}</span>
+                    <a href="{% url 'core:logout' %}" class="cs-btn cs-btn-outline cs-btn-sm">Sign Out</a>
+                </div>
+            {% else %}
+                <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-sm">Sign In</a>
+            {% endif %}
         </div>
-    </nav>
 
-    {% if messages %}
-    <div class="messages-container">
-        {% for message in messages %}
-        <div class="flash-message flash-{{ message.tags }}">
-            {{ message }}
-            <button class="flash-close" onclick="this.parentElement.remove()">✕</button>
-        </div>
-        {% endfor %}
+        <!-- Mobile hamburger -->
+        <button class="cs-hamburger" id="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
     </div>
+</nav>
+
+<!-- Mobile slide-down menu -->
+<div class="cs-mobile-menu" id="mobileMenu">
+    <a href="{% url 'core:claim_estimator' %}" class="cs-nav-link">🧮 Claim Estimator</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'core:dashboard' %}" class="cs-nav-link">📊 Dashboard</a>
+        <div class="cs-mobile-menu-divider"></div>
+        <a href="{% url 'core:logout' %}" class="cs-btn cs-btn-outline cs-btn-full" style="justify-content:center;">Sign Out</a>
+    {% else %}
+        <div class="cs-mobile-menu-divider"></div>
+        <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-full" style="justify-content:center;">Sign In</a>
     {% endif %}
+</div>
 
-    <main class="main-content">
-        {% block content %}{% endblock %}
-    </main>
+<!-- ── Flash messages ─────────────────────────────────────────────────────── -->
+{% if messages %}
+<div class="cs-messages">
+    {% for message in messages %}
+    <div class="cs-flash flash-{{ message.tags }} animate-fadein">
+        <span class="cs-flash-icon">
+            {% if 'success' in message.tags %}✅{% elif 'error' in message.tags %}❌{% elif 'warning' in message.tags %}⚠️{% else %}ℹ️{% endif %}
+        </span>
+        <span class="cs-flash-body">{{ message }}</span>
+        <button class="cs-flash-close" onclick="this.closest('.cs-flash').remove()" aria-label="Dismiss">✕</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
 
-    <footer class="footer">
-        <div class="container">
-            <p>© 2024 ClaimSense AI — Vehicle Damage Detection & Insurance Claim Estimation</p>
+<!-- ── Page content ──────────────────────────────────────────────────────── -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────── -->
+<footer class="cs-footer">
+    <div class="container cs-footer-inner">
+        <div class="cs-footer-brand">
+            <span>🚗</span>
+            <span>ClaimSense AI</span>
         </div>
-    </footer>
+        <p class="cs-footer-copy">© 2024 ClaimSense AI — Vehicle Damage Detection &amp; Insurance Claim Estimation</p>
+    </div>
+</footer>
 
-    {% block extra_scripts %}{% endblock %}
+<!-- ── Lucide Icons (CDN) ─────────────────────────────────────────────────── -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<!-- ── Core JS ────────────────────────────────────────────────────────────── -->
+<script>
+// Mobile hamburger toggle
+(function () {
+    const btn  = document.getElementById('hamburger');
+    const menu = document.getElementById('mobileMenu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', () => {
+        const isOpen = menu.classList.toggle('open');
+        btn.classList.toggle('open', isOpen);
+        btn.setAttribute('aria-expanded', isOpen);
+    });
+    // Close on nav-link click
+    menu.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+            menu.classList.remove('open');
+            btn.classList.remove('open');
+        });
+    });
+    // Close on outside click
+    document.addEventListener('click', e => {
+        if (!btn.contains(e.target) && !menu.contains(e.target)) {
+            menu.classList.remove('open');
+            btn.classList.remove('open');
+        }
+    });
+})();
+
+// Auto-dismiss flash messages after 5 s
+document.querySelectorAll('.cs-flash').forEach(el => {
+    setTimeout(() => {
+        el.style.transition = 'opacity 0.4s ease';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 400);
+    }, 5000);
+});
+
+// Active nav link highlight
+(function () {
+    const path = window.location.pathname;
+    document.querySelectorAll('.cs-nav-link').forEach(a => {
+        if (a.getAttribute('href') && path.includes(a.getAttribute('href'))) {
+            a.classList.add('active');
+        }
+    });
+})();
+
+// Initialize Lucide icons
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide) lucide.createIcons();
+});
+</script>
+
+{% block extra_scripts %}{% endblock %}
 </body>
 </html>
