@@ -3,10 +3,235 @@
 
 {% block title %}Dashboard — ClaimSense AI{% endblock %}
 
+{% block extra_head %}
+<style>
+/* ── Dashboard page ─────────────────────────────────────────────────── */
+.dashboard-page { padding: 2.5rem 0 3rem; }
+
+/* ── Page header ────────────────────────────────────────────────────── */
+.dash-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+.dash-header-text h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #f1f5f9 0%, var(--color-text-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+.dash-header-text p { font-size: 0.95rem; color: var(--color-text-muted); max-width: 480px; line-height: 1.6; }
+.dash-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border-blue);
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px var(--color-primary-glow);
+}
+
+/* ── Trust chips row ────────────────────────────────────────────────── */
+.dash-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+/* ── Upload card ────────────────────────────────────────────────────── */
+.upload-section { margin-bottom: 2.5rem; }
+.upload-card { padding: 2rem; }
+.upload-card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ── Image preview ──────────────────────────────────────────────────── */
+.image-preview-wrap {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: rgba(15,23,42,0.4);
+    margin-bottom: 1rem;
+}
+.image-preview-wrap img { width: 100%; display: block; max-height: 300px; object-fit: contain; }
+.remove-img-btn {
+    position: absolute;
+    top: 0.5rem; right: 0.5rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: rgba(239,68,68,0.85);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+}
+.remove-img-btn:hover { background: #dc2626; }
+
+/* ── Camera ─────────────────────────────────────────────────────────── */
+.camera-container {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: rgba(15,23,42,0.5);
+    border: 1px solid var(--color-border);
+    margin-bottom: 1rem;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.camera-feed {
+    width: 100%;
+    display: block;
+    border-radius: var(--radius-md);
+}
+.camera-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.captured-image {
+    width: 100%;
+    border-radius: var(--radius-md);
+    display: block;
+    margin-bottom: 1rem;
+}
+
+/* ── Loading state ──────────────────────────────────────────────────── */
+.loading-state { text-align: center; padding: 1.5rem 1rem; }
+
+/* ── Result card ────────────────────────────────────────────────────── */
+.result-card {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: rgba(59,130,246,0.05);
+    border: 1px solid var(--color-border-blue);
+    border-radius: var(--radius-lg);
+}
+.result-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+@media (max-width: 480px) { .result-grid { grid-template-columns: 1fr; } }
+.result-item {
+    background: var(--color-glass);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.85rem;
+}
+.result-item--wide { grid-column: 1 / -1; }
+.result-label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); font-weight: 700; margin-bottom: 0.3rem; }
+.result-value { display: block; font-size: 0.95rem; font-weight: 700; color: var(--color-text); }
+.result-value.cost { font-size: 1.3rem; color: var(--color-primary-light); }
+.severity-minor    { color: var(--color-severity-minor) !important; }
+.severity-moderate { color: var(--color-severity-moderate) !important; }
+.severity-major    { color: var(--color-severity-major) !important; }
+.result-notes { font-size: 0.875rem; color: var(--color-text-secondary); line-height: 1.6; }
+.result-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+
+/* Repair recommendation block */
+.repair-rec-block {
+    padding: 0.875rem 1rem;
+    background: var(--color-glass);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.875rem;
+    margin-top: 0.75rem;
+}
+.repair-rec-block strong { color: var(--color-primary-light); }
+
+/* Detection chips row */
+.detection-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.detection-chip {
+    padding: 0.2rem 0.6rem;
+    background: var(--color-glass-strong);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
+/* ── History section ────────────────────────────────────────────────── */
+.history-section { margin-top: 1rem; }
+.history-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.history-table-wrap {
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+}
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.history-table thead { background: rgba(59,130,246,0.08); }
+.history-table th {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+    font-weight: 700;
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+}
+.history-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    vertical-align: middle;
+}
+.history-table tr:last-child td { border-bottom: none; }
+.history-table tbody tr { transition: var(--transition); }
+.history-table tbody tr:hover { background: var(--color-glass-hover); }
+.cost-cell { color: var(--color-primary-light); font-weight: 700; }
+
+/* ── Responsive table scroll ────────────────────────────────────────── */
+@media (max-width: 700px) {
+    .history-table-wrap { overflow-x: auto; border-radius: var(--radius-lg); }
+    .history-table { min-width: 580px; }
+}
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="dashboard-page container">
 
-    <!-- Hero Header -->
+    <!-- Page Header -->
     <div class="dash-header">
         <div class="dash-header-text">
             <h1>Vehicle Damage Assessment</h1>
@@ -17,34 +242,45 @@
         {% endif %}
     </div>
 
+    <!-- Trust chips -->
+    <div class="dash-chips">
+        <span class="cs-floating-chip"><span class="chip-dot"></span> YOLOv8 Detection</span>
+        <span class="cs-floating-chip"><span class="chip-dot"></span> Gemini AI Analysis</span>
+        <span class="cs-floating-chip"><span class="chip-dot"></span> Instant Results</span>
+    </div>
+
     <!-- Upload Card -->
     <div class="upload-section">
-        <div class="glass-card upload-card">
-            <h2 class="section-title">📸 Analyse Your Vehicle</h2>
+        <div class="cs-card upload-card">
+            <div class="upload-card-title">📸 Analyse Your Vehicle</div>
 
-            <div class="tab-bar">
-                <button class="tab-btn active" id="tab-upload" onclick="switchTab('upload')">Upload File</button>
-                <button class="tab-btn" id="tab-camera" onclick="switchTab('camera')">Use Camera</button>
+            <!-- Tab bar -->
+            <div class="cs-tab-bar" style="margin-bottom:1.5rem;">
+                <button class="cs-tab-btn active" id="tab-upload" onclick="switchTab('upload')">Upload File</button>
+                <button class="cs-tab-btn" id="tab-camera" onclick="switchTab('camera')">Use Camera</button>
             </div>
 
             <!-- File Upload Tab -->
             <div id="pane-upload" class="upload-pane">
                 <form id="uploadForm" enctype="multipart/form-data">
                     {% csrf_token %}
-                    <div class="drop-zone" id="dropZone">
-                        <div class="drop-zone-inner">
-                            <div class="drop-icon">📁</div>
-                            <p>Drag &amp; drop your image here, or</p>
-                            <label for="imageInput" class="btn btn-outline">Browse files</label>
-                            <input type="file" id="imageInput" name="image" accept=".jpg,.jpeg,.png" hidden>
-                            <p class="drop-hint">JPG / PNG — max 10 MB</p>
-                        </div>
+
+                    <!-- Drop zone -->
+                    <div class="cs-drop-zone" id="dropZone">
+                        <div class="cs-drop-zone-icon">📁</div>
+                        <div class="cs-drop-title">Drag &amp; drop your image here</div>
+                        <label for="imageInput" class="cs-btn cs-btn-outline cs-btn-sm" style="cursor:pointer;">Browse files</label>
+                        <input type="file" id="imageInput" name="image" accept=".jpg,.jpeg,.png" hidden>
+                        <div class="cs-drop-hint">JPG / PNG — max 10 MB</div>
                     </div>
-                    <div id="filePreview" class="image-preview" style="display:none;">
+
+                    <!-- File preview -->
+                    <div id="filePreview" class="image-preview-wrap" style="display:none;">
                         <img id="previewImg" src="" alt="Preview">
                         <button type="button" class="remove-img-btn" onclick="clearFilePreview()">✕ Remove</button>
                     </div>
-                    <button type="submit" id="analyseBtn" class="btn btn-primary btn-full" disabled>
+
+                    <button type="submit" id="analyseBtn" class="cs-btn cs-btn-primary cs-btn-full cs-btn-lg" disabled style="margin-top:1rem;">
                         ✨ Analyse Damage
                     </button>
                 </form>
@@ -57,37 +293,39 @@
                     <canvas id="cameraCanvas" style="display:none;"></canvas>
                 </div>
                 <div class="camera-controls">
-                    <button id="startCameraBtn" class="btn btn-outline" onclick="startCamera()">📷 Start Camera</button>
-                    <button id="captureBtn" class="btn btn-primary" onclick="capturePhoto()" style="display:none;">Capture</button>
-                    <button id="retakeBtn" class="btn btn-outline" onclick="retakePhoto()" style="display:none;">Retake</button>
-                    <button id="analyseCameraBtn" class="btn btn-primary" onclick="analyseCamera()" style="display:none;">✨ Analyse</button>
+                    <button id="startCameraBtn" class="cs-btn cs-btn-outline" onclick="startCamera()">📷 Start Camera</button>
+                    <button id="captureBtn"   class="cs-btn cs-btn-primary" onclick="capturePhoto()"  style="display:none;">Capture</button>
+                    <button id="retakeBtn"    class="cs-btn cs-btn-outline" onclick="retakePhoto()"   style="display:none;">Retake</button>
+                    <button id="analyseCameraBtn" class="cs-btn cs-btn-primary" onclick="analyseCamera()" style="display:none;">✨ Analyse</button>
                 </div>
                 <div id="capturePreview" style="display:none;">
                     <img id="capturedImg" src="" alt="Captured" class="captured-image">
                 </div>
             </div>
 
-            <!-- Loading & Results -->
-            <div id="loadingState" class="loading-state" style="display:none;">
-                <div class="spinner-ring"></div>
-                <p id="loadingMsg">Uploading image…</p>
+            <!-- Loading -->
+            <div id="loadingState" class="loading-state cs-spinner" style="display:none;">
+                <div class="cs-spinner-ring"></div>
+                <p id="loadingMsg" class="cs-spinner-text">Uploading image…</p>
             </div>
 
+            <!-- Result Card -->
             <div id="resultCard" class="result-card" style="display:none;">
                 <h3>🔍 AI Damage Assessment Results</h3>
 
                 <!-- Model badge -->
-                <div id="modelBadge" style="margin-bottom:12px; font-size:0.78rem;"></div>
+                <div id="modelBadge" style="margin-bottom:0.75rem;"></div>
 
-                <!-- Annotated image with bounding boxes -->
-                <div id="annotatedImgWrapper" style="display:none; margin-bottom:16px; position:relative;">
-                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">📦 Detected damage regions (bounding boxes from YOLOv8):</p>
-                    <img id="annotatedImg" src="" alt="Detected damage" style="max-width:100%; border-radius:10px; border:2px solid var(--accent);">
+                <!-- Annotated image -->
+                <div id="annotatedImgWrapper" style="display:none; margin-bottom:1rem;">
+                    <p style="font-size:0.8rem; color:var(--color-text-muted); margin-bottom:0.4rem;">📦 Detected damage regions (bounding boxes from YOLOv8):</p>
+                    <img id="annotatedImg" src="" alt="Detected damage" style="max-width:100%; border-radius:var(--radius-md); border:2px solid var(--color-border-blue);">
                 </div>
 
                 <!-- Detection chips -->
-                <div id="detectionChips" style="display:none; margin-bottom:14px; flex-wrap:wrap; gap:6px;"></div>
+                <div id="detectionChips" class="detection-chips" style="display:none;"></div>
 
+                <!-- Results grid -->
                 <div class="result-grid">
                     <div class="result-item">
                         <span class="result-label">Primary Damage</span>
@@ -119,32 +357,31 @@
                     </div>
                 </div>
 
-                <!-- Damage notes -->
-                <p class="result-notes" id="resNotes" style="margin-top:10px;"></p>
+                <p class="result-notes" id="resNotes" style="margin-top:0.5rem;"></p>
 
-                <!-- Repair recommendation (from Gemini) -->
-                <div id="resRepairBlock" style="display:none; margin-top:12px; padding:10px 14px; background:rgba(255,255,255,0.05); border-radius:8px; border-left:3px solid var(--accent); font-size:0.85rem;">
+                <div id="resRepairBlock" class="repair-rec-block" style="display:none;">
                     <strong>🔧 Repair Recommendation:</strong>
-                    <p id="resRepairRec" style="margin:6px 0 0;"></p>
+                    <p id="resRepairRec" style="margin:0.4rem 0 0;"></p>
                 </div>
 
-                <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
-                    <a id="btnEstimatorLink" href="{% url 'core:claim_estimator' %}" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
-                        <span>🧮</span> Open in Claim Estimator &amp; Benchmark →
+                <div class="result-actions">
+                    <a id="btnEstimatorLink" href="{% url 'core:claim_estimator' %}" class="cs-btn cs-btn-primary cs-btn-sm">
+                        🧮 Open Claim Estimator →
                     </a>
-                    <button class="btn btn-outline btn-sm" onclick="resetForm()">Analyse Another</button>
+                    <button class="cs-btn cs-btn-outline cs-btn-sm" onclick="resetForm()">Analyse Another</button>
                 </div>
             </div>
 
-            <div id="errorState" class="alert alert-error" style="display:none;"></div>
+            <!-- Error state -->
+            <div id="errorState" class="cs-alert cs-alert-error" style="display:none; margin-top:1rem;"></div>
         </div>
     </div>
 
-    <!-- History Table -->
+    <!-- History -->
     <div class="history-section">
-        <h2 class="section-title">📋 Assessment History</h2>
+        <div class="history-title">📋 Assessment History</div>
         {% if history %}
-        <div class="history-table-wrapper glass-card">
+        <div class="cs-card history-table-wrap">
             <table class="history-table">
                 <thead>
                     <tr>
@@ -153,7 +390,7 @@
                         <th>Damage Type</th>
                         <th>Severity</th>
                         <th>Confidence</th>
-                        <th>Estimated Claim</th>
+                        <th>Est. Claim</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -165,23 +402,20 @@
                         <td>{{ record.insight.damage_type|default:"—"|capfirst }}</td>
                         <td>
                             {% if record.insight %}
-                            <span class="badge badge-{{ record.insight.severity }}">{{ record.insight.severity|capfirst }}</span>
+                            <span class="cs-badge cs-badge-{{ record.insight.severity }}">{{ record.insight.severity|capfirst }}</span>
                             {% else %}—{% endif %}
                         </td>
                         <td>
-                            {% if record.insight %}
-                            {{ record.insight.confidence|floatformat:0 }}%
+                            {% if record.insight %}{{ record.insight.confidence|floatformat:0 }}%
                             {% else %}—{% endif %}
                         </td>
                         <td class="cost-cell">
-                            {% if record.estimate %}
-                            ₹{{ record.estimate.estimated_cost|floatformat:0 }}
+                            {% if record.estimate %}₹{{ record.estimate.estimated_cost|floatformat:0 }}
                             {% else %}—{% endif %}
                         </td>
                         <td>
-                            <a href="{% url 'core:claim_estimator' %}?image_id={{ record.vehicle_image.id }}&damaged_part={{ record.insight.detected_part|default:'bumper' }}&damage_type={{ record.insight.damage_type|default:'dent' }}&severity={{ record.insight.severity|default:'moderate' }}" class="btn btn-outline btn-sm" style="font-size:0.75rem; padding:4px 8px;">
-                                🧮 Estimate
-                            </a>
+                            <a href="{% url 'core:claim_estimator' %}?image_id={{ record.vehicle_image.id }}&damaged_part={{ record.insight.detected_part|default:'bumper' }}&damage_type={{ record.insight.damage_type|default:'dent' }}&severity={{ record.insight.severity|default:'moderate' }}"
+                               class="cs-btn cs-btn-outline cs-btn-sm">🧮 Estimate</a>
                         </td>
                     </tr>
                     {% endfor %}
@@ -189,18 +423,22 @@
             </table>
         </div>
         {% else %}
-        <div class="empty-state glass-card">
-            <p class="empty-icon">🔍</p>
-            <p>No assessments yet — upload your first vehicle image above to get started.</p>
+        <div class="cs-card">
+            <div class="cs-empty">
+                <div class="cs-empty-icon">🔍</div>
+                <div class="cs-empty-title">No assessments yet</div>
+                <p class="cs-empty-body">Upload your first vehicle image above to get started with AI-powered damage detection.</p>
+            </div>
         </div>
         {% endif %}
     </div>
+
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-/* ── Tab switcher ─────────────────────────────────────────────────────────── */
+/* ── Tab switcher ───────────────────────────────────────────────────── */
 function switchTab(tab) {
     document.getElementById('pane-upload').style.display = tab === 'upload' ? '' : 'none';
     document.getElementById('pane-camera').style.display = tab === 'camera' ? '' : 'none';
@@ -208,8 +446,8 @@ function switchTab(tab) {
     document.getElementById('tab-camera').classList.toggle('active', tab === 'camera');
 }
 
-/* ── File upload / drag-drop ─────────────────────────────────────────────── */
-const dropZone = document.getElementById('dropZone');
+/* ── File upload / drag-drop ────────────────────────────────────────── */
+const dropZone   = document.getElementById('dropZone');
 const imageInput = document.getElementById('imageInput');
 const analyseBtn = document.getElementById('analyseBtn');
 
@@ -217,8 +455,8 @@ imageInput.addEventListener('change', e => {
     if (e.target.files[0]) showFilePreview(e.target.files[0]);
 });
 
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('drag-over'));
 dropZone.addEventListener('drop', e => {
     e.preventDefault();
     dropZone.classList.remove('drag-over');
@@ -249,7 +487,7 @@ function clearFilePreview() {
     analyseBtn.disabled = true;
 }
 
-/* ── Camera ──────────────────────────────────────────────────────────────── */
+/* ── Camera ─────────────────────────────────────────────────────────── */
 let capturedBlob = null;
 let cameraStream = null;
 
@@ -266,9 +504,9 @@ async function startCamera() {
 }
 
 function capturePhoto() {
-    const video = document.getElementById('cameraVideo');
+    const video  = document.getElementById('cameraVideo');
     const canvas = document.getElementById('cameraCanvas');
-    canvas.width = video.videoWidth;
+    canvas.width  = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
     canvas.toBlob(blob => {
@@ -294,15 +532,12 @@ function retakePhoto() {
 
 function analyseCamera() {
     if (!capturedBlob) return;
-    // Convert blob to base64 and send
     const reader = new FileReader();
-    reader.onload = async e => {
-        await submitImage(null, e.target.result);
-    };
+    reader.onload = async e => { await submitImage(null, e.target.result); };
     reader.readAsDataURL(capturedBlob);
 }
 
-/* ── Form submit ─────────────────────────────────────────────────────────── */
+/* ── Form submit ────────────────────────────────────────────────────── */
 document.getElementById('uploadForm').addEventListener('submit', async e => {
     e.preventDefault();
     const file = imageInput.files[0];
@@ -317,18 +552,14 @@ async function submitImage(file, base64Data) {
     hideResult(); hideError();
 
     const formData = new FormData();
-    if (file) {
-        formData.append('image', file);
-    } else {
-        formData.append('image_data', base64Data);
-    }
+    if (file) { formData.append('image', file); }
+    else       { formData.append('image_data', base64Data); }
     formData.append('csrfmiddlewaretoken', csrfToken);
 
     let vehicleImageId;
     try {
-        const res = await fetch('{% url "core:upload" %}', {
-            method: 'POST',
-            body: formData,
+        const res  = await fetch('{% url "core:upload" %}', {
+            method: 'POST', body: formData,
             headers: { 'X-CSRFToken': csrfToken },
         });
         const data = await res.json();
@@ -339,7 +570,6 @@ async function submitImage(file, base64Data) {
         return;
     }
 
-    // Poll for result
     showLoading('🤖 Running YOLOv8 damage detection…');
     await pollResult(vehicleImageId);
 }
@@ -347,15 +577,13 @@ async function submitImage(file, base64Data) {
 async function pollResult(id, attempts = 0) {
     if (attempts > 30) { showError('Analysis timed out. Please try again.'); return; }
     try {
-        const res = await fetch(`{% url "core:result" 0 %}`.replace('/0/', `/${id}/`));
+        const res  = await fetch(`{% url "core:result" 0 %}`.replace('/0/', `/${id}/`));
         const data = await res.json();
-
         if (!data.success) { showError(data.message || 'Analysis failed.'); return; }
         if (!data.ready) {
             await new Promise(r => setTimeout(r, 2000));
             return pollResult(id, attempts + 1);
         }
-
         hideLoading();
         showResult(data);
     } catch (err) {
@@ -363,7 +591,7 @@ async function pollResult(id, attempts = 0) {
     }
 }
 
-/* ── UI helpers ──────────────────────────────────────────────────────────── */
+/* ── UI helpers ─────────────────────────────────────────────────────── */
 function showLoading(msg) {
     document.getElementById('loadingMsg').textContent = msg;
     document.getElementById('loadingState').style.display = '';
@@ -372,11 +600,11 @@ function hideLoading() { document.getElementById('loadingState').style.display =
 
 function showResult(data) {
     document.getElementById('resDamagedPart').textContent = capitalise(data.damaged_part) || '—';
-    document.getElementById('resDamageType').textContent = capitalise(data.damage_type) || '—';
+    document.getElementById('resDamageType').textContent  = capitalise(data.damage_type)  || '—';
 
     const sevEl = document.getElementById('resSeverity');
-    sevEl.textContent = capitalise(data.severity) || '—';
-    sevEl.className = `result-value severity-${data.severity}`;
+    sevEl.textContent  = capitalise(data.severity) || '—';
+    sevEl.className    = `result-value severity-${data.severity}`;
 
     document.getElementById('resConfidence').textContent =
         data.confidence ? `${(data.confidence * 100).toFixed(0)}%` : '—';
@@ -384,70 +612,60 @@ function showResult(data) {
         data.estimated_cost ? `₹${Number(data.estimated_cost).toLocaleString('en-IN')}` : '—';
     document.getElementById('resNotes').textContent = data.notes || '';
 
-    // ── Coverage ──────────────────────────────────────────────────────────────
     const covEl = document.getElementById('resCoverage');
-    if (covEl) {
-        covEl.textContent = data.damage_coverage ? `${(data.damage_coverage * 100).toFixed(1)}%` : '—';
-    }
+    if (covEl) covEl.textContent = data.damage_coverage ? `${(data.damage_coverage * 100).toFixed(1)}%` : '—';
 
-    // ── Repair time ───────────────────────────────────────────────────────────
     const rtEl = document.getElementById('resRepairTime');
-    if (rtEl) {
-        rtEl.textContent = data.estimated_repair_time || '—';
-    }
+    if (rtEl) rtEl.textContent = data.estimated_repair_time || '—';
 
-    // ── Repair recommendation (Gemini) ────────────────────────────────────────
     if (data.repair_recommendation) {
         const repBlock = document.getElementById('resRepairBlock');
         const repRec   = document.getElementById('resRepairRec');
-        if (repBlock && repRec) {
-            repRec.textContent = data.repair_recommendation;
-            repBlock.style.display = '';
-        }
+        if (repBlock && repRec) { repRec.textContent = data.repair_recommendation; repBlock.style.display = ''; }
     }
 
-    // ── Model badge ───────────────────────────────────────────────────────────
+    // Model badge
     const badgeEl = document.getElementById('modelBadge');
     if (badgeEl) {
         if (data.is_trained_model) {
-            badgeEl.innerHTML = `<span style="background:#0d9e6e22;color:#0d9e6e;padding:3px 10px;border-radius:20px;border:1px solid #0d9e6e44;">✅ Custom YOLOv8 Trained Model + Gemini Report</span>`;
+            badgeEl.innerHTML = `<span class="cs-badge cs-badge-green">✅ Custom YOLOv8 Trained Model + Gemini Report</span>`;
         } else if (data.analysis_source && data.analysis_source.includes('gemini_only')) {
-            badgeEl.innerHTML = `<span style="background:#e6890022;color:#e68900;padding:3px 10px;border-radius:20px;border:1px solid #e6890044;">⚠️ Gemini-Only (YOLO model not yet trained)</span>`;
+            badgeEl.innerHTML = `<span class="cs-badge cs-badge-amber">⚠️ Gemini-Only (YOLO model not yet trained)</span>`;
         } else {
-            badgeEl.innerHTML = `<span style="background:#5e6ad222;color:#5e6ad2;padding:3px 10px;border-radius:20px;border:1px solid #5e6ad244;">🔄 Generic YOLO Fallback + Gemini Report</span>`;
+            badgeEl.innerHTML = `<span class="cs-badge cs-badge-blue">🔄 Generic YOLO Fallback + Gemini Report</span>`;
         }
     }
 
-    // ── Annotated image with bounding boxes ────────────────────────────────────
+    // Annotated image
     if (data.annotated_image_b64) {
-        const imgEl = document.getElementById('annotatedImg');
+        const imgEl   = document.getElementById('annotatedImg');
         const wrapper = document.getElementById('annotatedImgWrapper');
         if (imgEl && wrapper) {
-            imgEl.src = `data:image/jpeg;base64,${data.annotated_image_b64}`;
+            imgEl.src             = `data:image/jpeg;base64,${data.annotated_image_b64}`;
             wrapper.style.display = '';
         }
     }
 
-    // ── Detection chips (all detected parts) ──────────────────────────────────
+    // Detection chips
     const chipsContainer = document.getElementById('detectionChips');
     if (chipsContainer && data.detections && data.detections.length > 0) {
         chipsContainer.style.display = 'flex';
         chipsContainer.innerHTML = '';
         data.detections.slice(0, 8).forEach(det => {
             const chip = document.createElement('span');
-            chip.style.cssText = 'padding:3px 10px;background:rgba(255,255,255,0.08);border-radius:20px;font-size:0.78rem;border:1px solid rgba(255,255,255,0.15);';
+            chip.className   = 'detection-chip';
             chip.textContent = `${capitalise(det.class_name)} ${(det.confidence * 100).toFixed(0)}%`;
             chipsContainer.appendChild(chip);
         });
         if (data.num_detections > 8) {
             const more = document.createElement('span');
-            more.style.cssText = 'padding:3px 10px;background:rgba(255,255,255,0.04);border-radius:20px;font-size:0.78rem;color:var(--text-muted);';
+            more.className   = 'detection-chip';
             more.textContent = `+${data.num_detections - 8} more`;
             chipsContainer.appendChild(more);
         }
     }
 
-    // ── Estimator link ────────────────────────────────────────────────────────
+    // Estimator link
     const btnLink = document.getElementById('btnEstimatorLink');
     if (btnLink) {
         const p = new URLSearchParams({
@@ -465,8 +683,8 @@ function hideResult() { document.getElementById('resultCard').style.display = 'n
 
 function showError(msg) {
     const el = document.getElementById('errorState');
-    el.textContent = msg;
-    el.style.display = '';
+    el.textContent    = msg;
+    el.style.display  = '';
     hideLoading();
 }
 function hideError() { document.getElementById('errorState').style.display = 'none'; }
