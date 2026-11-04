@@ -1,0 +1,77 @@
+/* ══════════════════════════════════════════════════════════════════════
+   ClaimSense AI — Design System Tokens
+   Single source of truth for all design variables.
+   Inspired by Uni-Store layout patterns; using target's dark palette.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Core Backgrounds ──────────────────────────────────────────────── */
+  --color-bg:           #0b0f1a;   /* deepest page background            */
+  --color-bg-secondary: #111827;   /* navbar / footer tint                */
+  --color-surface:      #1f2937;   /* elevated cards, panels              */
+  --color-glass:        rgba(255, 255, 255, 0.05);
+  --color-glass-hover:  rgba(255, 255, 255, 0.09);
+  --color-glass-strong: rgba(255, 255, 255, 0.08);
+
+  /* ── Borders ───────────────────────────────────────────────────────── */
+  --color-border:       rgba(255, 255, 255, 0.10);
+  --color-border-hover: rgba(255, 255, 255, 0.22);
+  --color-border-blue:  rgba(59, 130, 246, 0.30);
+  --color-border-purple:rgba(139, 92, 246, 0.25);
+
+  /* ── Brand Colors ──────────────────────────────────────────────────── */
+  --color-primary:        #3b82f6;   /* blue-500 — primary action          */
+  --color-primary-dark:   #2563eb;   /* blue-600 — hover                   */
+  --color-primary-light:  #60a5fa;   /* blue-400 — text on dark            */
+  --color-primary-glow:   rgba(59, 130, 246, 0.25);
+  --color-primary-subtle: rgba(59, 130, 246, 0.10);
+
+  --color-secondary:        #8b5cf6; /* purple-500 — secondary / gradient end */
+  --color-secondary-dark:   #7c3aed;
+  --color-secondary-light:  #a78bfa;
+  --color-secondary-glow:   rgba(139, 92, 246, 0.20);
+  --color-secondary-subtle: rgba(139, 92, 246, 0.10);
+
+  --color-accent:   #14b8a6;   /* teal tertiary */
+  --color-warning:  #f59e0b;
+  --color-success:  #22c55e;
+  --color-error:    #ef4444;
+  --color-danger:   #ef4444;
+
+  /* ── Severity ──────────────────────────────────────────────────────── */
+  --color-severity-minor:    #22c55e;
+  --color-severity-moderate: #f59e0b;
+  --color-severity-major:    #ef4444;
+
+  /* ── Typography ────────────────────────────────────────────────────── */
+  --color-text:           #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted:     #64748b;
+
+  --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+  /* ── Radius Scale ──────────────────────────────────────────────────── */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* ── Shadows ───────────────────────────────────────────────────────── */
+  --shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.15);
+  --shadow-btn:  0 4px 16px rgba(59, 130, 246, 0.35);
+  --shadow-btn-press: 0 2px 8px rgba(59, 130, 246, 0.25);
+
+  /* ── Transitions ───────────────────────────────────────────────────── */
+  --transition:      all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Layout ────────────────────────────────────────────────────────── */
+  --max-width: 1280px;
+  --navbar-h:  68px;
+}
+
