@@ -4,705 +4,395 @@
 {% block title %}Claim Estimator &amp; ROI Benchmark — ClaimSense AI{% endblock %}
 {% block meta_description %}Interactive Vehicle Damage Claim Estimator &amp; Regional Market Benchmarking Tool. Calculate repair costs, benchmark against industry rates, and get AI recommendations.{% endblock %}
 
-{% block extra_head %}
-<style>
-/* ═══════════════════════════════════════════════════════════════════════
-   Claim Estimator — Page Styles
-   All variables from theme.css; layout is page-specific.
-   ═══════════════════════════════════════════════════════════════════════ */
-
-.estimator-page { padding: 2.5rem 0 3rem; }
-
-/* ── Hero ─────────────────────────────────────────────────────────── */
-.estimator-hero {
-    text-align: center;
-    max-width: 820px;
-    margin: 0 auto 2.5rem;
-}
-.estimator-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 1rem;
-    border-radius: var(--radius-full);
-    background: var(--color-primary-subtle);
-    border: 1px solid var(--color-border-blue);
-    color: var(--color-primary-light);
-    font-size: 0.82rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    letter-spacing: 0.03em;
-}
-.estimator-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
-    font-weight: 800;
-    line-height: 1.15;
-    background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 60%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 0.75rem;
-}
-.estimator-subtitle {
-    font-size: 1rem;
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-}
-
-/* ── Pre-fill banner ──────────────────────────────────────────────── */
-.prefill-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 1rem 1.25rem;
-    margin-bottom: 2rem;
-    border-radius: var(--radius-md);
-    background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-secondary-subtle));
-    border: 1px solid var(--color-border-blue);
-}
-.prefill-banner.manual-hint {
-    background: rgba(20, 184, 166, 0.07);
-    border-color: rgba(20, 184, 166, 0.25);
-}
-.prefill-info { display: flex; align-items: center; gap: 0.75rem; }
-.prefill-icon { font-size: 1.4rem; flex-shrink: 0; }
-.prefill-label { font-weight: 700; color: var(--color-primary-light); font-size: 0.9rem; }
-.prefill-label.teal { color: #2dd4bf; }
-.prefill-sub { font-size: 0.82rem; color: var(--color-text-secondary); margin-top: 0.1rem; }
-
-/* ── Two-column grid ──────────────────────────────────────────────── */
-.estimator-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 1.75rem;
-    align-items: start;
-}
-@media (max-width: 992px) { .estimator-grid { grid-template-columns: 1fr; } }
-
-/* ── Input panel ──────────────────────────────────────────────────── */
-.input-panel { padding: 1.75rem; }
-.panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1.25rem;
-    padding-bottom: 0.875rem;
-    border-bottom: 1px solid var(--color-border);
-}
-.panel-title {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-.panel-tag { font-size: 0.75rem; color: var(--color-text-muted); }
-
-/* ── Form sections ────────────────────────────────────────────────── */
-.form-section { margin-bottom: 1.5rem; }
-
-.section-label {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 700;
-    color: var(--color-primary-light);
-    margin-bottom: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-.section-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-    margin-left: 0.4rem;
-    display: block;
-}
-
-.field-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.875rem;
-}
-@media (max-width: 600px) { .field-grid { grid-template-columns: 1fr; } }
-
-.field-group { display: flex; flex-direction: column; gap: 0.35rem; }
-.field-label { font-size: 0.82rem; font-weight: 600; color: var(--color-text-secondary); }
-.field-select, .field-input {
-    width: 100%;
-    padding: 0.6rem 0.875rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: rgba(15, 23, 42, 0.65);
-    color: var(--color-text);
-    font-family: var(--font-sans);
-    font-size: 0.875rem;
-    outline: none;
-    transition: var(--transition);
-    -webkit-appearance: none;
-}
-.field-select:focus, .field-input:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px var(--color-primary-glow);
-}
-.field-select option { background: #1e293b; }
-
-/* ── Chip groups ──────────────────────────────────────────────────── */
-.chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
-.chip-btn {
-    flex: 1;
-    min-width: 70px;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: rgba(15, 23, 42, 0.5);
-    color: var(--color-text-muted);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-    transition: var(--transition);
-}
-.chip-btn:hover { background: var(--color-glass-hover); color: var(--color-text); }
-.chip-btn.active {
-    background: var(--color-primary-subtle);
-    border-color: var(--color-primary);
-    color: var(--color-primary-light);
-    box-shadow: 0 0 10px var(--color-primary-glow);
-}
-.chip-btn.severity-minor.active  { background:rgba(34,197,94,0.15);  border-color:#22c55e; color:#4ade80; }
-.chip-btn.severity-moderate.active { background:rgba(245,158,11,0.15); border-color:#f59e0b; color:#fbbf24; }
-.chip-btn.severity-major.active  { background:rgba(239,68,68,0.15);  border-color:#ef4444; color:#f87171; }
-
-/* ── Slider ───────────────────────────────────────────────────────── */
-.slider-container { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
-.slider-header { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--color-text-secondary); }
-.slider-val { font-weight: 700; color: var(--color-primary-light); }
-.range-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 6px;
-    border-radius: 3px;
-    background: rgba(255,255,255,0.12);
-    outline: none;
-    cursor: pointer;
-}
-.range-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--color-primary);
-    cursor: pointer;
-    box-shadow: 0 0 8px var(--color-primary-glow);
-}
-
-/* ── Calculate button ─────────────────────────────────────────────── */
-.btn-calc {
-    width: 100%;
-    padding: 0.9rem;
-    border-radius: var(--radius-md);
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 700;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    box-shadow: var(--shadow-btn);
-    transition: var(--transition);
-    margin-top: 0.75rem;
-}
-.btn-calc:hover {
-    background: linear-gradient(135deg, var(--color-primary-dark), var(--color-secondary-dark));
-    box-shadow: 0 6px 24px rgba(59,130,246,0.45);
-    transform: translateY(-2px);
-}
-.btn-calc:active { transform: translateY(0) scale(0.97); }
-
-/* ── Result column ────────────────────────────────────────────────── */
-.result-column { display: flex; flex-direction: column; gap: 1.5rem; }
-
-/* ── Headline card ────────────────────────────────────────────────── */
-.headline-card {
-    background: linear-gradient(135deg, rgba(30,41,59,0.9) 0%, rgba(15,23,42,0.97) 100%);
-    border: 1px solid var(--color-border-blue);
-    border-radius: var(--radius-lg);
-    padding: 1.75rem;
-    position: relative;
-    overflow: hidden;
-    box-shadow: var(--shadow-card), 0 0 35px var(--color-primary-glow);
-}
-.headline-card::before {
-    content: '';
-    position: absolute;
-    top: 0; right: 0;
-    width: 160px; height: 160px;
-    background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%);
-    pointer-events: none;
-}
-.headline-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-muted);
-    margin-bottom: 0.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-.headline-number {
-    font-size: clamp(2.2rem, 5vw, 3rem);
-    font-weight: 800;
-    color: var(--color-text);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-}
-.currency-sym { color: var(--color-primary-light); font-weight: 700; }
-.headline-range { margin-top: 0.5rem; font-size: 0.9rem; color: var(--color-text-secondary); display: flex; align-items: center; gap: 0.5rem; }
-.range-highlight { color: #93c5fd; font-weight: 600; }
-
-/* Claim status badge */
-.badge-claim-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--radius-full);
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-.badge-recommended { background:rgba(34,197,94,0.15);  color:#4ade80;  border:1px solid rgba(34,197,94,0.3); }
-.badge-advisory    { background:rgba(245,158,11,0.15); color:#fbbf24; border:1px solid rgba(245,158,11,0.3); }
-
-/* ── Cost breakdown grid ──────────────────────────────────────────── */
-.breakdown-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--color-border);
-}
-.breakdown-item {
-    background: rgba(15,23,42,0.5);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 0.875rem;
-}
-.breakdown-item-label { font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.4rem; }
-.breakdown-item-value { font-size: 1rem; font-weight: 700; color: var(--color-text); }
-
-/* ── Benchmark card ───────────────────────────────────────────────── */
-.benchmark-card { padding: 1.5rem; }
-.benchmark-delta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    margin-bottom: 1.1rem;
-    padding: 0.6rem 0.875rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-glass);
-}
-.delta-good    { color: #4ade80; }
-.delta-neutral { color: var(--color-primary-light); }
-.delta-warn    { color: #fbbf24; }
-
-/* Gauge */
-.gauge-wrapper { margin: 1rem 0 1.25rem; }
-.gauge-track {
-    position: relative;
-    height: 10px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 5px;
-    overflow: hidden;
-    display: flex;
-}
-.gauge-seg-low  { width: 33.3%; background: var(--color-success); opacity: 0.65; }
-.gauge-seg-mid  { width: 33.3%; background: var(--color-primary); opacity: 0.65; }
-.gauge-seg-high { width: 33.4%; background: var(--color-error);   opacity: 0.65; }
-.gauge-pointer-bar { position: relative; height: 18px; margin-top: 4px; }
-.gauge-pointer {
-    position: absolute;
-    top: 0;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transition: left 0.5s cubic-bezier(0.4,0,0.2,1);
-}
-.gauge-pointer-dot {
-    width: 14px; height: 14px;
-    background: #fff;
-    border: 3px solid var(--color-primary);
-    border-radius: 50%;
-    box-shadow: 0 0 10px var(--color-primary-glow);
-}
-.gauge-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--color-text-muted); margin-top: 0.4rem; }
-
-/* Comparative bars */
-.compare-bars { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.1rem; }
-.bar-row { display: flex; flex-direction: column; gap: 0.3rem; }
-.bar-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--color-text-secondary); }
-.bar-bg { height: 7px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
-.bar-fill-independent { background: #64748b; }
-.bar-fill-market      { background: var(--color-primary); }
-.bar-fill-dealer      { background: var(--color-secondary); }
-.bar-fill-user        { background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); }
-
-/* ── AI recommendations panel ─────────────────────────────────────── */
-.ai-panel {
-    padding: 1.5rem;
-    border-color: var(--color-border-purple);
-    background: linear-gradient(135deg, rgba(17,24,39,0.9) 0%, rgba(30,27,75,0.35) 100%);
-}
-.ai-panel .panel-header { border-bottom-color: rgba(139, 92, 246, 0.2); }
-.ai-panel .panel-title { font-size: 1rem; }
-.plan-heading { font-size: 0.85rem; font-weight: 700; color: var(--color-text); margin-top: 1rem; }
-.ai-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.2rem 0.65rem;
-    border-radius: var(--radius-full);
-    background: var(--color-secondary-subtle);
-    border: 1px solid var(--color-border-purple);
-    color: var(--color-secondary-light);
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-.ai-content-box {
-    background: rgba(15,23,42,0.6);
-    border: 1px solid rgba(139,92,246,0.15);
-    border-radius: var(--radius-sm);
-    padding: 1rem;
-    margin: 0.875rem 0;
-}
-.ai-content-label { font-size: 0.72rem; font-weight: 700; color: var(--color-secondary-light); margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.06em; }
-.ai-recommendation-text { font-size: 0.875rem; color: #e2e8f0; line-height: 1.65; }
-
-/* Checklist */
-.checklist-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.875rem; }
-.checklist-item { display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.82rem; color: var(--color-text-secondary); }
-.check-icon {
-    width: 18px; height: 18px; min-width: 18px;
-    border-radius: 50%;
-    background: rgba(16,185,129,0.15);
-    border: 1px solid #10b981;
-    color: #10b981;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.65rem;
-    margin-top: 2px;
-}
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="estimator-page container">
+<div class="container" style="padding-block:var(--space-8) var(--space-12);">
 
-    <!-- Hero Header -->
-    <div class="estimator-hero">
-        <div class="estimator-badge">
-            <span>✨</span> ROI &amp; Repair Benchmark Engine
+    <!-- ── Page header ─────────────────────────────────────────────────────── -->
+    <div class="cs-page-header">
+        <div class="cs-breadcrumb">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="cs-breadcrumb-sep"><svg data-lucide="chevron-right" aria-hidden="true"></svg></span>
+            <span>Claim Estimator</span>
         </div>
-        <h1 class="estimator-title">ClaimSense ROI &amp; Claim Estimator</h1>
-        <p class="estimator-subtitle">
-            Simulate vehicle repair costs, compare against regional garage benchmarks, and determine whether filing an insurance claim maximises your ROI.
-        </p>
+        <div class="cs-page-header-row">
+            <div>
+                <div class="landing-eyebrow" style="margin-bottom:var(--space-3);">
+                    <svg data-lucide="calculator" aria-hidden="true"></svg>
+                    ROI &amp; Repair Benchmark Engine
+                </div>
+                <h1 class="cs-page-title">Claim Estimator &amp; Market Benchmark</h1>
+                <p class="cs-page-subtitle">Simulate repair costs, compare against regional benchmarks, and determine whether filing a claim maximises your ROI.</p>
+            </div>
+            <button class="cs-btn cs-btn-secondary cs-no-print" onclick="window.print()">
+                <svg data-lucide="printer" aria-hidden="true"></svg>
+                Print Report
+            </button>
+        </div>
     </div>
 
-    <!-- Pre-fill or Manual Banner -->
+    <!-- ── Pre-fill or Manual Banner ──────────────────────────────────────── -->
     {% if is_prefilled %}
-    <div class="prefill-banner glass-card">
-        <div class="prefill-info">
-            <span class="prefill-icon">🚗</span>
+    <div class="cs-alert cs-alert-info" style="margin-bottom:var(--space-6);justify-content:space-between;flex-wrap:wrap;gap:var(--space-3);">
+        <div style="display:flex;align-items:center;gap:var(--space-3);">
+            <svg data-lucide="link" aria-hidden="true"></svg>
             <div>
-                <div class="prefill-label">Auto-populated from Image Analysis #{{ vehicle_image.id }}</div>
-                <div class="prefill-sub">Detected: <strong>{{ damaged_part|title }}</strong> ({{ damage_type|title }} · {{ severity|title }})</div>
+                <strong>Auto-populated from Image Analysis #{{ vehicle_image.id }}</strong>
+                <span style="margin-left:var(--space-2);font-size:var(--text-sm);">Detected: <strong>{{ damaged_part|title }}</strong> ({{ damage_type|title }} &middot; {{ severity|title }})</span>
             </div>
         </div>
-        <a href="{% url 'core:claim_estimator' %}" class="cs-btn cs-btn-outline cs-btn-sm">Reset to Manual</a>
+        <a href="{% url 'core:claim_estimator' %}" class="cs-btn cs-btn-secondary cs-btn-sm">
+            <svg data-lucide="x" aria-hidden="true"></svg>
+            Reset to Manual
+        </a>
     </div>
     {% else %}
-    <div class="prefill-banner manual-hint glass-card">
-        <div class="prefill-info">
-            <span class="prefill-icon">📷</span>
+    <div class="cs-alert cs-alert-info" style="margin-bottom:var(--space-6);justify-content:space-between;flex-wrap:wrap;gap:var(--space-3);">
+        <div style="display:flex;align-items:center;gap:var(--space-3);">
+            <svg data-lucide="camera" aria-hidden="true"></svg>
             <div>
-                <div class="prefill-label teal">Manual Estimation Mode</div>
-                <div class="prefill-sub">Have a photo? Upload it on the dashboard for automated Gemini AI detection.</div>
+                <strong>Manual Estimation Mode</strong>
+                <span style="margin-left:var(--space-2);font-size:var(--text-sm);">Have a photo? Upload on the dashboard for auto-populated AI detection.</span>
             </div>
         </div>
-        <a href="{% url 'core:dashboard' %}" class="cs-btn cs-btn-primary cs-btn-sm">Upload Photo →</a>
+        <a href="{% url 'core:dashboard' %}" class="cs-btn cs-btn-primary cs-btn-sm">
+            <svg data-lucide="upload-cloud" aria-hidden="true"></svg>
+            Upload Photo
+        </a>
     </div>
     {% endif %}
 
-    <!-- Main 2-column grid -->
-    <div class="estimator-grid">
+    <!-- ── Main 2-column layout ────────────────────────────────────────────── -->
+    <div class="estimator-layout">
 
-        <!-- ── Left: Input Panel ─────────────────────────────────── -->
-        <div class="glass-card input-panel">
-            <div class="panel-header">
-                <h2 class="panel-title"><span>🎛️</span> Estimation Parameters</h2>
-                <span class="panel-tag">Live Recalculation</span>
+        <!-- ── LEFT: Input Panel ──────────────────────────────────────────── -->
+        <div class="cs-card">
+            <div class="cs-card-header">
+                <h2 class="cs-card-title">
+                    <svg data-lucide="sliders-horizontal" aria-hidden="true"></svg>
+                    Estimation Parameters
+                </h2>
+                <span class="cs-badge cs-badge-primary">Live Recalculation</span>
             </div>
 
-            <form id="estimator-form" onsubmit="event.preventDefault(); triggerCalculate();">
+            <div class="cs-card-body">
+                <form id="estimator-form" onsubmit="event.preventDefault(); triggerCalculate();">
 
-                <!-- Section 1 -->
-                <div class="form-section">
-                    <div class="section-label">1. Vehicle &amp; Damage Classification</div>
+                    <!-- Section 1: Vehicle & Damage -->
+                    <div style="margin-bottom:var(--space-6);">
+                        <p style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-primary);margin-bottom:var(--space-4);display:flex;align-items:center;gap:var(--space-2);">
+                            <svg data-lucide="car" style="width:14px;height:14px;" aria-hidden="true"></svg>
+                            1. Vehicle &amp; Damage Classification
+                            <span style="flex:1;height:1px;background:var(--color-border);display:block;margin-left:var(--space-2);"></span>
+                        </p>
 
-                    <div class="field-group" style="margin-bottom:0.875rem;">
-                        <div class="field-label">Vehicle Category</div>
-                        <div class="chip-group" id="vehicle-type-chips">
-                            <button type="button" class="chip-btn {% if vehicle_type == 'hatchback' %}active{% endif %}" data-val="hatchback">Hatchback</button>
-                            <button type="button" class="chip-btn {% if vehicle_type == 'sedan' %}active{% endif %}" data-val="sedan">Sedan</button>
-                            <button type="button" class="chip-btn {% if vehicle_type == 'suv' %}active{% endif %}" data-val="suv">SUV</button>
-                            <button type="button" class="chip-btn {% if vehicle_type == 'luxury' %}active{% endif %}" data-val="luxury">Luxury / EV</button>
-                            <button type="button" class="chip-btn {% if vehicle_type == 'commercial' %}active{% endif %}" data-val="commercial">Commercial</button>
+                        <!-- Vehicle type chips -->
+                        <div class="cs-form-group" style="margin-bottom:var(--space-4);">
+                            <span class="cs-label">Vehicle Category</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2);" id="vehicle-type-chips" role="group" aria-label="Vehicle category">
+                                <button type="button" class="cs-btn cs-btn-xs {% if vehicle_type == 'hatchback' %}cs-btn-primary{% else %}cs-btn-secondary{% endif %} chip-btn" data-val="hatchback" aria-pressed="{% if vehicle_type == 'hatchback' %}true{% else %}false{% endif %}">Hatchback</button>
+                                <button type="button" class="cs-btn cs-btn-xs {% if vehicle_type == 'sedan' %}cs-btn-primary{% else %}cs-btn-secondary{% endif %} chip-btn" data-val="sedan" aria-pressed="{% if vehicle_type == 'sedan' %}true{% else %}false{% endif %}">Sedan</button>
+                                <button type="button" class="cs-btn cs-btn-xs {% if vehicle_type == 'suv' %}cs-btn-primary{% else %}cs-btn-secondary{% endif %} chip-btn" data-val="suv" aria-pressed="{% if vehicle_type == 'suv' %}true{% else %}false{% endif %}">SUV</button>
+                                <button type="button" class="cs-btn cs-btn-xs {% if vehicle_type == 'luxury' %}cs-btn-primary{% else %}cs-btn-secondary{% endif %} chip-btn" data-val="luxury" aria-pressed="{% if vehicle_type == 'luxury' %}true{% else %}false{% endif %}">Luxury / EV</button>
+                                <button type="button" class="cs-btn cs-btn-xs {% if vehicle_type == 'commercial' %}cs-btn-primary{% else %}cs-btn-secondary{% endif %} chip-btn" data-val="commercial" aria-pressed="{% if vehicle_type == 'commercial' %}true{% else %}false{% endif %}">Commercial</button>
+                            </div>
+                            <input type="hidden" name="vehicle_type" id="inp-vehicle-type" value="{{ vehicle_type }}">
                         </div>
-                        <input type="hidden" name="vehicle_type" id="inp-vehicle-type" value="{{ vehicle_type }}">
+
+                        <!-- Damaged part + Damage type -->
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-4);">
+                            <div class="cs-form-group">
+                                <label class="cs-label" for="inp-damaged-part">Damaged Part</label>
+                                <select class="cs-select" id="inp-damaged-part" name="damaged_part" onchange="triggerCalculate();">
+                                    <option value="bumper"        {% if damaged_part == 'bumper' %}selected{% endif %}>Bumper (Front/Rear)</option>
+                                    <option value="door"          {% if damaged_part == 'door' %}selected{% endif %}>Door Panel</option>
+                                    <option value="hood"          {% if damaged_part == 'hood' %}selected{% endif %}>Hood / Bonnet</option>
+                                    <option value="fender"        {% if damaged_part == 'fender' %}selected{% endif %}>Fender / Wing</option>
+                                    <option value="headlight"     {% if damaged_part == 'headlight' %}selected{% endif %}>Headlight / Assembly</option>
+                                    <option value="windshield"    {% if damaged_part == 'windshield' %}selected{% endif %}>Windshield / Glass</option>
+                                    <option value="quarter_panel" {% if damaged_part == 'quarter_panel' %}selected{% endif %}>Quarter Panel</option>
+                                    <option value="trunk"         {% if damaged_part == 'trunk' %}selected{% endif %}>Trunk / Tailgate</option>
+                                    <option value="mirror"        {% if damaged_part == 'mirror' %}selected{% endif %}>Side Mirror Unit</option>
+                                    <option value="wheel"         {% if damaged_part == 'wheel' %}selected{% endif %}>Wheel / Alloy</option>
+                                </select>
+                            </div>
+                            <div class="cs-form-group">
+                                <label class="cs-label" for="inp-damage-type">Damage Type</label>
+                                <select class="cs-select" id="inp-damage-type" name="damage_type" onchange="triggerCalculate();">
+                                    <option value="scratch"      {% if damage_type == 'scratch' %}selected{% endif %}>Scratch / Scuff</option>
+                                    <option value="dent"         {% if damage_type == 'dent' %}selected{% endif %}>Dent / Crease</option>
+                                    <option value="crack"        {% if damage_type == 'crack' %}selected{% endif %}>Crack / Tear</option>
+                                    <option value="shatter"      {% if damage_type == 'shatter' %}selected{% endif %}>Shattered Glass</option>
+                                    <option value="deformation"  {% if damage_type == 'deformation' %}selected{% endif %}>Structural Deformation</option>
+                                    <option value="paint_damage" {% if damage_type == 'paint_damage' %}selected{% endif %}>Paint Peeling / Deep Chip</option>
+                                    <option value="missing_part" {% if damage_type == 'missing_part' %}selected{% endif %}>Missing Component</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Severity chips -->
+                        <div class="cs-form-group">
+                            <span class="cs-label">Damage Severity</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2);" id="severity-chips" role="group" aria-label="Damage severity">
+                                <button type="button" class="cs-btn cs-btn-xs chip-btn severity-chip {% if severity == 'minor' %}active-minor{% else %}cs-btn-secondary{% endif %}" data-val="minor" aria-pressed="{% if severity == 'minor' %}true{% else %}false{% endif %}">
+                                    <svg data-lucide="check-circle" aria-hidden="true"></svg> Minor
+                                </button>
+                                <button type="button" class="cs-btn cs-btn-xs chip-btn severity-chip {% if severity == 'moderate' %}active-moderate{% else %}cs-btn-secondary{% endif %}" data-val="moderate" aria-pressed="{% if severity == 'moderate' %}true{% else %}false{% endif %}">
+                                    <svg data-lucide="alert-triangle" aria-hidden="true"></svg> Moderate
+                                </button>
+                                <button type="button" class="cs-btn cs-btn-xs chip-btn severity-chip {% if severity == 'major' %}active-major{% else %}cs-btn-secondary{% endif %}" data-val="major" aria-pressed="{% if severity == 'major' %}true{% else %}false{% endif %}">
+                                    <svg data-lucide="x-octagon" aria-hidden="true"></svg> Major
+                                </button>
+                            </div>
+                            <input type="hidden" name="severity" id="inp-severity" value="{{ severity }}">
+                        </div>
                     </div>
 
-                    <div class="field-grid">
-                        <div class="field-group">
-                            <label class="field-label" for="inp-damaged-part">Damaged Part</label>
-                            <select class="field-select" id="inp-damaged-part" name="damaged_part" onchange="triggerCalculate();">
-                                <option value="bumper"        {% if damaged_part == 'bumper' %}selected{% endif %}>Bumper (Front/Rear)</option>
-                                <option value="door"          {% if damaged_part == 'door' %}selected{% endif %}>Door Panel</option>
-                                <option value="hood"          {% if damaged_part == 'hood' %}selected{% endif %}>Hood / Bonnet</option>
-                                <option value="fender"        {% if damaged_part == 'fender' %}selected{% endif %}>Fender / Wing</option>
-                                <option value="headlight"     {% if damaged_part == 'headlight' %}selected{% endif %}>Headlight / Assembly</option>
-                                <option value="windshield"    {% if damaged_part == 'windshield' %}selected{% endif %}>Windshield / Glass</option>
-                                <option value="quarter_panel" {% if damaged_part == 'quarter_panel' %}selected{% endif %}>Quarter Panel</option>
-                                <option value="trunk"         {% if damaged_part == 'trunk' %}selected{% endif %}>Trunk / Tailgate</option>
-                                <option value="mirror"        {% if damaged_part == 'mirror' %}selected{% endif %}>Side Mirror Unit</option>
-                                <option value="wheel"         {% if damaged_part == 'wheel' %}selected{% endif %}>Wheel / Alloy</option>
+                    <!-- Section 2: Workshop modifiers -->
+                    <div style="margin-bottom:var(--space-6);">
+                        <p style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-primary);margin-bottom:var(--space-4);display:flex;align-items:center;gap:var(--space-2);">
+                            <svg data-lucide="wrench" style="width:14px;height:14px;" aria-hidden="true"></svg>
+                            2. Workshop, Parts &amp; Regional Modifiers
+                            <span style="flex:1;height:1px;background:var(--color-border);display:block;margin-left:var(--space-2);"></span>
+                        </p>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-4);">
+                            <div class="cs-form-group">
+                                <label class="cs-label" for="inp-part-source">Parts Quality Grade</label>
+                                <select class="cs-select" id="inp-part-source" name="part_source" onchange="triggerCalculate();">
+                                    <option value="oem"         {% if part_source == 'oem' %}selected{% endif %}>OEM Genuine (+25%)</option>
+                                    <option value="aftermarket" {% if part_source == 'aftermarket' %}selected{% endif %}>Certified Aftermarket</option>
+                                    <option value="recycled"    {% if part_source == 'recycled' %}selected{% endif %}>Used / Recycled OEM (−25%)</option>
+                                </select>
+                            </div>
+                            <div class="cs-form-group">
+                                <label class="cs-label" for="inp-region-tier">Region / City Tier</label>
+                                <select class="cs-select" id="inp-region-tier" name="region_tier" onchange="syncRegionRate(); triggerCalculate();">
+                                    <option value="tier1" {% if region_tier == 'tier1' %}selected{% endif %}>Tier 1 Metro (₹850/hr)</option>
+                                    <option value="tier2" {% if region_tier == 'tier2' %}selected{% endif %}>Tier 2 City (₹600/hr)</option>
+                                    <option value="tier3" {% if region_tier == 'tier3' %}selected{% endif %}>Tier 3 / Rural (₹450/hr)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="cs-form-group" style="margin-bottom:var(--space-4);">
+                            <label class="cs-label" for="inp-paint-scope">Paint &amp; Refinish Scope</label>
+                            <select class="cs-select" id="inp-paint-scope" name="paint_scope" onchange="triggerCalculate();">
+                                <option value="spot"         {% if paint_scope == 'spot' %}selected{% endif %}>Spot Touch-up / Blend</option>
+                                <option value="single_panel" {% if paint_scope == 'single_panel' %}selected{% endif %}>Single Panel Full Respray</option>
+                                <option value="multi_panel"  {% if paint_scope == 'multi_panel' %}selected{% endif %}>Multi-Panel Paint &amp; Clearcoat</option>
+                                <option value="none"         {% if paint_scope == 'none' %}selected{% endif %}>No Paint Required (PDR / Glass Only)</option>
                             </select>
                         </div>
-                        <div class="field-group">
-                            <label class="field-label" for="inp-damage-type">Damage Type</label>
-                            <select class="field-select" id="inp-damage-type" name="damage_type" onchange="triggerCalculate();">
-                                <option value="scratch"      {% if damage_type == 'scratch' %}selected{% endif %}>Scratch / Scuff</option>
-                                <option value="dent"         {% if damage_type == 'dent' %}selected{% endif %}>Dent / Crease</option>
-                                <option value="crack"        {% if damage_type == 'crack' %}selected{% endif %}>Crack / Tear</option>
-                                <option value="shatter"      {% if damage_type == 'shatter' %}selected{% endif %}>Shattered Glass</option>
-                                <option value="deformation"  {% if damage_type == 'deformation' %}selected{% endif %}>Structural Deformation</option>
-                                <option value="paint_damage" {% if damage_type == 'paint_damage' %}selected{% endif %}>Paint Peeling / Deep Chip</option>
-                                <option value="missing_part" {% if damage_type == 'missing_part' %}selected{% endif %}>Missing Component</option>
-                            </select>
+
+                        <!-- Hourly rate slider -->
+                        <div class="cs-form-group">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-2);">
+                                <label class="cs-label" for="inp-hourly-rate">Custom Workshop Labour Rate</label>
+                                <span style="font-weight:var(--font-weight-bold);color:var(--color-primary);" id="rate-display">₹{{ hourly_rate|default:700|floatformat:0 }}/hr</span>
+                            </div>
+                            <input type="range" min="300" max="1500" step="50"
+                                   class="cs-range"
+                                   id="inp-hourly-rate" name="hourly_rate"
+                                   value="{{ hourly_rate|default:700 }}"
+                                   oninput="updateRateLabel(this.value); triggerCalculate();"
+                                   aria-label="Workshop hourly rate in rupees">
+                            <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-1);">
+                                <span>₹300/hr</span><span>₹900/hr</span><span>₹1,500/hr</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="field-group" style="margin-top:0.875rem;">
-                        <div class="field-label">Damage Severity</div>
-                        <div class="chip-group" id="severity-chips">
-                            <button type="button" class="chip-btn severity-minor    {% if severity == 'minor' %}active{% endif %}" data-val="minor">Minor (Cosmetic)</button>
-                            <button type="button" class="chip-btn severity-moderate {% if severity == 'moderate' %}active{% endif %}" data-val="moderate">Moderate (Repairable)</button>
-                            <button type="button" class="chip-btn severity-major    {% if severity == 'major' %}active{% endif %}" data-val="major">Major (Structural)</button>
-                        </div>
-                        <input type="hidden" name="severity" id="inp-severity" value="{{ severity }}">
-                    </div>
-                </div>
-
-                <!-- Section 2 -->
-                <div class="form-section">
-                    <div class="section-label">2. Workshop, Parts &amp; Regional Modifiers</div>
-
-                    <div class="field-grid">
-                        <div class="field-group">
-                            <label class="field-label" for="inp-part-source">Parts Quality Grade</label>
-                            <select class="field-select" id="inp-part-source" name="part_source" onchange="triggerCalculate();">
-                                <option value="oem"         {% if part_source == 'oem' %}selected{% endif %}>OEM Genuine (+25%)</option>
-                                <option value="aftermarket" {% if part_source == 'aftermarket' %}selected{% endif %}>Certified Aftermarket</option>
-                                <option value="recycled"    {% if part_source == 'recycled' %}selected{% endif %}>Used / Recycled OEM (−25%)</option>
-                            </select>
-                        </div>
-                        <div class="field-group">
-                            <label class="field-label" for="inp-region-tier">Region / City Tier</label>
-                            <select class="field-select" id="inp-region-tier" name="region_tier" onchange="syncRegionRate(); triggerCalculate();">
-                                <option value="tier1" {% if region_tier == 'tier1' %}selected{% endif %}>Tier 1 Metro (₹850/hr)</option>
-                                <option value="tier2" {% if region_tier == 'tier2' %}selected{% endif %}>Tier 2 City (₹600/hr)</option>
-                                <option value="tier3" {% if region_tier == 'tier3' %}selected{% endif %}>Tier 3 / Rural (₹450/hr)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="field-group" style="margin-top:0.875rem;">
-                        <label class="field-label" for="inp-paint-scope">Paint &amp; Refinish Scope</label>
-                        <select class="field-select" id="inp-paint-scope" name="paint_scope" onchange="triggerCalculate();">
-                            <option value="spot"          {% if paint_scope == 'spot' %}selected{% endif %}>Spot Touch-up / Blend</option>
-                            <option value="single_panel"  {% if paint_scope == 'single_panel' %}selected{% endif %}>Single Panel Full Respray</option>
-                            <option value="multi_panel"   {% if paint_scope == 'multi_panel' %}selected{% endif %}>Multi-Panel Paint &amp; Clearcoat</option>
-                            <option value="none"          {% if paint_scope == 'none' %}selected{% endif %}>No Paint Required (PDR / Glass Only)</option>
-                        </select>
-                    </div>
-
-                    <div class="slider-container" style="margin-top:0.875rem;">
-                        <div class="slider-header">
-                            <span>Custom Workshop Labor Rate</span>
-                            <span class="slider-val" id="rate-display">₹{{ hourly_rate|default:700|floatformat:0 }}/hr</span>
-                        </div>
-                        <input type="range" min="300" max="1500" step="50"
-                               class="range-slider"
-                               id="inp-hourly-rate" name="hourly_rate"
-                               value="{{ hourly_rate|default:700 }}"
-                               oninput="updateRateLabel(this.value); triggerCalculate();">
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-calc" id="btn-calculate">
-                    <span>⚡</span> Recalculate Claim &amp; ROI
-                </button>
-            </form>
+                    <button type="submit" class="cs-btn cs-btn-primary cs-btn-full cs-btn-lg" id="btn-calculate">
+                        <svg data-lucide="zap" aria-hidden="true"></svg>
+                        Recalculate Claim &amp; ROI
+                    </button>
+                </form>
+            </div>
         </div>
 
-        <!-- ── Right: Results Column ─────────────────────────────── -->
-        <div class="result-column">
+        <!-- ── RIGHT: Results Column ──────────────────────────────────────── -->
+        <div style="display:flex;flex-direction:column;gap:var(--space-5);">
 
-            <!-- Headline Estimation Card -->
-            <div class="headline-card">
-                <div class="headline-label">
-                    <span>Estimated Claim / Repair Cost</span>
-                    <span class="badge-claim-status badge-recommended" id="status-badge">● Claim Recommended</span>
-                </div>
-                <div class="headline-number">
-                    <span class="currency-sym">₹</span>
-                    <span id="counter-total">{{ breakdown.total_estimated|floatformat:0 }}</span>
-                </div>
-                <div class="headline-range">
-                    <span>Expected Range:</span>
-                    <span class="range-highlight" id="range-display">₹{{ breakdown.min_estimated|floatformat:0 }} – ₹{{ breakdown.max_estimated|floatformat:0 }}</span>
-                </div>
+            <!-- Headline estimation card -->
+            <div class="cs-card" style="border:1px solid var(--color-primary);background:var(--color-primary-subtle);">
+                <div class="cs-card-body">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-3);flex-wrap:wrap;gap:var(--space-2);">
+                        <span style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-primary);">Estimated Claim / Repair Cost</span>
+                        <span class="cs-badge" id="status-badge">
+                            <svg data-lucide="check-circle-2" aria-hidden="true"></svg>
+                            Claim Recommended
+                        </span>
+                    </div>
+                    <div style="display:flex;align-items:baseline;gap:var(--space-2);margin-bottom:var(--space-3);">
+                        <span style="font-size:var(--text-2xl);font-weight:800;color:var(--color-primary);">₹</span>
+                        <span id="counter-total" style="font-family:var(--font-display);font-size:clamp(var(--text-4xl),5vw,var(--text-5xl));font-weight:800;color:var(--color-heading);line-height:1;">{{ breakdown.total_estimated|floatformat:0 }}</span>
+                    </div>
+                    <p style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:var(--space-5);">
+                        Expected Range: <strong id="range-display">₹{{ breakdown.min_estimated|floatformat:0 }} – ₹{{ breakdown.max_estimated|floatformat:0 }}</strong>
+                    </p>
 
-                <div class="breakdown-grid">
-                    <div class="breakdown-item">
-                        <div class="breakdown-item-label">🔩 Parts &amp; Hardware</div>
-                        <div class="breakdown-item-value" id="val-parts">₹{{ breakdown.parts_cost|floatformat:0 }}</div>
-                    </div>
-                    <div class="breakdown-item">
-                        <div class="breakdown-item-label">⏱️ Labor (<span id="lbl-hours">{{ breakdown.labor_hours }}</span> hrs)</div>
-                        <div class="breakdown-item-value" id="val-labor">₹{{ breakdown.labor_cost|floatformat:0 }}</div>
-                    </div>
-                    <div class="breakdown-item">
-                        <div class="breakdown-item-label">🎨 Paint &amp; Refinishing</div>
-                        <div class="breakdown-item-value" id="val-paint">₹{{ breakdown.paint_cost|floatformat:0 }}</div>
-                    </div>
-                    <div class="breakdown-item">
-                        <div class="breakdown-item-label">🧾 Taxes &amp; GST (18%)</div>
-                        <div class="breakdown-item-value" id="val-taxes">₹{{ breakdown.taxes|floatformat:0 }}</div>
+                    <!-- Cost breakdown grid -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);padding-top:var(--space-4);border-top:1px solid var(--color-border);">
+                        <div class="cs-surface" style="padding:var(--space-3);border-radius:var(--radius-md);">
+                            <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:4px;display:flex;align-items:center;gap:4px;">
+                                <svg data-lucide="settings-2" style="width:12px;height:12px;" aria-hidden="true"></svg> Parts &amp; Hardware
+                            </p>
+                            <p style="font-weight:var(--font-weight-bold);color:var(--color-heading);" id="val-parts">₹{{ breakdown.parts_cost|floatformat:0 }}</p>
+                        </div>
+                        <div class="cs-surface" style="padding:var(--space-3);border-radius:var(--radius-md);">
+                            <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:4px;display:flex;align-items:center;gap:4px;">
+                                <svg data-lucide="clock" style="width:12px;height:12px;" aria-hidden="true"></svg> Labour (<span id="lbl-hours">{{ breakdown.labor_hours }}</span> hrs)
+                            </p>
+                            <p style="font-weight:var(--font-weight-bold);color:var(--color-heading);" id="val-labor">₹{{ breakdown.labor_cost|floatformat:0 }}</p>
+                        </div>
+                        <div class="cs-surface" style="padding:var(--space-3);border-radius:var(--radius-md);">
+                            <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:4px;display:flex;align-items:center;gap:4px;">
+                                <svg data-lucide="paintbrush" style="width:12px;height:12px;" aria-hidden="true"></svg> Paint &amp; Refinishing
+                            </p>
+                            <p style="font-weight:var(--font-weight-bold);color:var(--color-heading);" id="val-paint">₹{{ breakdown.paint_cost|floatformat:0 }}</p>
+                        </div>
+                        <div class="cs-surface" style="padding:var(--space-3);border-radius:var(--radius-md);">
+                            <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:4px;display:flex;align-items:center;gap:4px;">
+                                <svg data-lucide="receipt" style="width:12px;height:12px;" aria-hidden="true"></svg> Taxes &amp; GST (18%)
+                            </p>
+                            <p style="font-weight:var(--font-weight-bold);color:var(--color-heading);" id="val-taxes">₹{{ breakdown.taxes|floatformat:0 }}</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Regional Benchmark Card -->
-            <div class="glass-card benchmark-card">
-                <div class="panel-header">
-                    <h3 class="panel-title" style="font-size:1rem;"><span>📊</span> Regional Market Benchmark</h3>
-                    <span class="panel-tag">Industry Comparison</span>
+            <!-- Regional benchmark card -->
+            <div class="cs-card">
+                <div class="cs-card-header">
+                    <h3 class="cs-card-title">
+                        <svg data-lucide="bar-chart-2" aria-hidden="true"></svg>
+                        Regional Market Benchmark
+                    </h3>
+                    <span class="cs-badge cs-badge-muted">Industry Comparison</span>
                 </div>
+                <div class="cs-card-body">
+                    <!-- Delta summary -->
+                    <div class="cs-surface" style="padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);margin-bottom:var(--space-5);display:flex;align-items:center;gap:var(--space-3);" id="delta-container">
+                        <span id="delta-icon" aria-hidden="true" style="font-size:1.2em;">📊</span>
+                        <span id="delta-text" style="font-size:var(--text-sm);font-weight:var(--font-weight-medium);">
+                            Your estimate is <strong>{{ breakdown.diff_pct }}%</strong> vs market average
+                        </span>
+                    </div>
 
-                <div class="benchmark-delta" id="delta-container">
-                    <span id="delta-icon">📉</span>
-                    <span id="delta-text">
-                        Your estimate is <strong>{{ breakdown.diff_pct }}%</strong> vs market average
-                    </span>
-                </div>
+                    <!-- Gauge bar -->
+                    <div style="margin-bottom:var(--space-5);">
+                        <div class="gauge-track">
+                            <div class="gauge-fill" id="gauge-fill" style="width:50%;"></div>
+                        </div>
+                        <div class="gauge-pointer-bar" style="position:relative;height:20px;margin-top:4px;">
+                            <div class="gauge-pointer" id="gauge-pointer" style="position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition:left 0.5s ease;">
+                                <div style="width:14px;height:14px;background:var(--color-heading);border:3px solid var(--color-primary);border-radius:50%;box-shadow:var(--shadow-sm);"></div>
+                            </div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-2);">
+                            <span>Local (₹<span id="bm-low">{{ breakdown.independent_avg|floatformat:0 }}</span>)</span>
+                            <span>Market (₹<span id="bm-mid">{{ breakdown.market_avg|floatformat:0 }}</span>)</span>
+                            <span>OEM (₹<span id="bm-high">{{ breakdown.dealer_avg|floatformat:0 }}</span>)</span>
+                        </div>
+                    </div>
 
-                <!-- Gauge -->
-                <div class="gauge-wrapper">
-                    <div class="gauge-track">
-                        <div class="gauge-seg-low"  title="Local Garage Range"></div>
-                        <div class="gauge-seg-mid"  title="Market Average"></div>
-                        <div class="gauge-seg-high" title="Authorized Dealer Range"></div>
-                    </div>
-                    <div class="gauge-pointer-bar">
-                        <div class="gauge-pointer" id="gauge-pointer" style="left:50%;">
-                            <div class="gauge-pointer-dot"></div>
+                    <!-- Comparative bars -->
+                    <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+                        <div class="benchmark-bar">
+                            <div class="benchmark-bar-label">
+                                <span>Your Estimate</span>
+                                <strong style="color:var(--color-primary);" id="bar-val-user">₹{{ breakdown.total_estimated|floatformat:0 }}</strong>
+                            </div>
+                            <div class="gauge-track">
+                                <div class="gauge-fill" id="bar-fill-user" style="width:60%;background:var(--color-primary);"></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="gauge-labels">
-                        <span>Local (₹<span id="bm-low">{{ breakdown.independent_avg|floatformat:0 }}</span>)</span>
-                        <span>Market (₹<span id="bm-mid">{{ breakdown.market_avg|floatformat:0 }}</span>)</span>
-                        <span>OEM (₹<span id="bm-high">{{ breakdown.dealer_avg|floatformat:0 }}</span>)</span>
-                    </div>
-                </div>
-
-                <!-- Comparative bars -->
-                <div class="compare-bars">
-                    <div class="bar-row">
-                        <div class="bar-meta">
-                            <span>Your Estimate</span>
-                            <strong style="color:var(--color-accent);" id="bar-val-user">₹{{ breakdown.total_estimated|floatformat:0 }}</strong>
+                        <div class="benchmark-bar">
+                            <div class="benchmark-bar-label">
+                                <span>Regional Market</span>
+                                <span id="bar-val-market">₹{{ breakdown.market_avg|floatformat:0 }}</span>
+                            </div>
+                            <div class="gauge-track">
+                                <div class="gauge-fill" id="bar-fill-market" style="width:55%;background:var(--color-secondary);"></div>
+                            </div>
                         </div>
-                        <div class="bar-bg"><div class="bar-fill bar-fill-user" id="bar-fill-user" style="width:60%;"></div></div>
-                    </div>
-                    <div class="bar-row">
-                        <div class="bar-meta">
-                            <span>Regional Market</span>
-                            <span id="bar-val-market">₹{{ breakdown.market_avg|floatformat:0 }}</span>
+                        <div class="benchmark-bar">
+                            <div class="benchmark-bar-label">
+                                <span>Authorized Dealer</span>
+                                <span id="bar-val-dealer">₹{{ breakdown.dealer_avg|floatformat:0 }}</span>
+                            </div>
+                            <div class="gauge-track">
+                                <div class="gauge-fill" id="bar-fill-dealer" style="width:85%;background:var(--color-accent);"></div>
+                            </div>
                         </div>
-                        <div class="bar-bg"><div class="bar-fill bar-fill-market" id="bar-fill-market" style="width:55%;"></div></div>
-                    </div>
-                    <div class="bar-row">
-                        <div class="bar-meta">
-                            <span>Authorized Dealer</span>
-                            <span id="bar-val-dealer">₹{{ breakdown.dealer_avg|floatformat:0 }}</span>
-                        </div>
-                        <div class="bar-bg"><div class="bar-fill bar-fill-dealer" id="bar-fill-dealer" style="width:85%;"></div></div>
                     </div>
                 </div>
             </div>
 
             <!-- AI Recommendations Panel -->
-            <div class="glass-card ai-panel">
-                <div class="panel-header">
-                    <h3 class="panel-title"><span>🤖</span> AI Claim &amp; Repair Recommendations</h3>
-                    <div class="ai-pill">Gemini Insights</div>
+            <div class="cs-card" style="border-color:var(--color-accent);">
+                <div class="cs-card-header">
+                    <h3 class="cs-card-title">
+                        <svg data-lucide="sparkles" aria-hidden="true"></svg>
+                        AI Claim &amp; Repair Recommendations
+                    </h3>
+                    <span class="cs-badge cs-badge-accent">
+                        <svg data-lucide="zap" aria-hidden="true"></svg>
+                        Gemini Insights
+                    </span>
                 </div>
+                <div class="cs-card-body">
+                    <!-- Repair strategy -->
+                    <div class="cs-surface" style="padding:var(--space-4);border-radius:var(--radius-md);margin-bottom:var(--space-5);">
+                        <p style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-accent);margin-bottom:var(--space-2);">Technical Repair Strategy</p>
+                        <p class="ai-recommendation-text" id="ai-repair-strategy" style="font-size:var(--text-sm);color:var(--color-text-secondary);line-height:var(--leading-relaxed);">
+                            {% if repair_recommendation %}
+                                {{ repair_recommendation }}
+                            {% elif notes %}
+                                {{ notes }} Recommended for professional workshop inspection with OEM calibration.
+                            {% else %}
+                                Based on selected damage profile, Paintless Dent Repair (PDR) or panel realignment with OEM refinish is recommended. Claiming insurance is financially optimal if repair costs exceed standard policy deductible.
+                            {% endif %}
+                        </p>
+                    </div>
 
-                <div class="ai-content-box">
-                    <div class="ai-content-label">Technical Repair Strategy:</div>
-                    <p class="ai-recommendation-text" id="ai-repair-strategy">
-                        {% if repair_recommendation %}
-                            {{ repair_recommendation }}
-                        {% elif notes %}
-                            {{ notes }} Recommended for professional workshop inspection with OEM calibration.
-                        {% else %}
-                            Based on selected damage profile, Paintless Dent Repair (PDR) or panel realignment with OEM refinish is recommended. Claiming insurance is financially optimal if repair costs exceed standard policy deductible.
-                        {% endif %}
+                    <!-- Action checklist -->
+                    <p style="font-size:var(--text-sm);font-weight:var(--font-weight-semibold);color:var(--color-heading);margin-bottom:var(--space-4);">
+                        <svg data-lucide="list-checks" style="width:16px;height:16px;" aria-hidden="true"></svg>
+                        Recommended Action Plan
                     </p>
-                </div>
+                    <ul style="list-style:none;display:flex;flex-direction:column;gap:var(--space-3);" role="list">
+                        <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                            <div style="width:20px;height:20px;border-radius:50%;background:var(--color-success-bg);border:1px solid var(--color-success);color:var(--color-success);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                                <svg data-lucide="check" style="width:12px;height:12px;" aria-hidden="true"></svg>
+                            </div>
+                            <span>Document damage &mdash; Capture 4 corner photos and close-up angles showing paint depth.</span>
+                        </li>
+                        <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                            <div style="width:20px;height:20px;border-radius:50%;background:var(--color-success-bg);border:1px solid var(--color-success);color:var(--color-success);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                                <svg data-lucide="check" style="width:12px;height:12px;" aria-hidden="true"></svg>
+                            </div>
+                            <span>Deductible Check &mdash; Standard &#8377;1,000&ndash;&#8377;2,000 compulsory deductible applies; claim is favorable.</span>
+                        </li>
+                        <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                            <div style="width:20px;height:20px;border-radius:50%;background:var(--color-success-bg);border:1px solid var(--color-success);color:var(--color-success);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                                <svg data-lucide="check" style="width:12px;height:12px;" aria-hidden="true"></svg>
+                            </div>
+                            <span>Cashless Garage &mdash; Opt for an authorized cashless network workshop for seamless surveyor clearance.</span>
+                        </li>
+                        <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                            <div style="width:20px;height:20px;border-radius:50%;background:var(--color-success-bg);border:1px solid var(--color-success);color:var(--color-success);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                                <svg data-lucide="check" style="width:12px;height:12px;" aria-hidden="true"></svg>
+                            </div>
+                            <span>NCB Impact &mdash; Evaluate preserving No-Claim-Bonus if total claim amount is under &#8377;5,000.</span>
+                        </li>
+                    </ul>
 
-                <div class="plan-heading">📋 Recommended Action Plan:</div>
-                <ul class="checklist-list">
-                    <li class="checklist-item"><div class="check-icon">✓</div><span><strong>Document damage:</strong> Capture 4 corner photos and close-up angles showing paint depth.</span></li>
-                    <li class="checklist-item"><div class="check-icon">✓</div><span><strong>Deductible Check:</strong> Standard ₹1,000–₹2,000 compulsory deductible applies; claim is favorable.</span></li>
-                    <li class="checklist-item"><div class="check-icon">✓</div><span><strong>Cashless Garage:</strong> Opt for an authorized cashless network workshop for seamless surveyor clearance.</span></li>
-                    <li class="checklist-item"><div class="check-icon">✓</div><span><strong>NCB Impact:</strong> Evaluate preserving No-Claim-Bonus if total claim amount is under ₹5,000.</span></li>
-                </ul>
+                    <div class="cs-alert cs-alert-warning" style="margin-top:var(--space-5);">
+                        <svg data-lucide="info" aria-hidden="true"></svg>
+                        <span style="font-size:var(--text-xs);">All estimates are AI-generated benchmarks for guidance only — not binding insurance settlement amounts or contractor quotes.</span>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -710,17 +400,26 @@
 </div>
 {% endblock %}
 
+{% block extra_head %}
+<style>
+/* Severity chip states — no hardcoded colors, using CSS vars */
+.chip-btn.active-minor    { background:var(--color-severity-minor-bg) !important; border-color:var(--color-severity-minor) !important; color:var(--color-severity-minor) !important; }
+.chip-btn.active-moderate { background:var(--color-severity-moderate-bg) !important; border-color:var(--color-severity-moderate) !important; color:var(--color-severity-moderate) !important; }
+.chip-btn.active-major    { background:var(--color-severity-severe-bg) !important; border-color:var(--color-severity-severe) !important; color:var(--color-severity-severe) !important; }
+</style>
+{% endblock %}
+
 {% block extra_scripts %}
 <script>
-// ── Number Counter Animation ──
+// ── Number Counter Animation ──────────────────────────────────────────────────
 function animateValue(elementId, start, end, duration) {
-    const obj = document.getElementById(elementId);
+    var obj = document.getElementById(elementId);
     if (!obj) return;
-    let startTimestamp = null;
-    const step = (timestamp) => {
+    var startTimestamp = null;
+    var step = function(timestamp) {
         if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-        const current = Math.floor(progress * (end - start) + start);
+        var progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        var current = Math.floor(progress * (end - start) + start);
         obj.textContent = current.toLocaleString('en-IN');
         if (progress < 1) { window.requestAnimationFrame(step); }
         else { obj.textContent = end.toLocaleString('en-IN'); }
@@ -728,15 +427,27 @@ function animateValue(elementId, start, end, duration) {
     window.requestAnimationFrame(step);
 }
 
-// ── Chip Selectors ──
+// ── Chip Selectors ────────────────────────────────────────────────────────────
 function setupChips(containerId, hiddenInputId) {
-    const container = document.getElementById(containerId);
-    const hidden    = document.getElementById(hiddenInputId);
+    var container = document.getElementById(containerId);
+    var hidden    = document.getElementById(hiddenInputId);
     if (!container || !hidden) return;
-    container.querySelectorAll('.chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            container.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+    var isSeverity = containerId === 'severity-chips';
+    container.querySelectorAll('.chip-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            container.querySelectorAll('.chip-btn').forEach(function(b) {
+                b.classList.remove('cs-btn-primary', 'active-minor', 'active-moderate', 'active-major');
+                if (!isSeverity) b.classList.add('cs-btn-secondary');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            if (isSeverity) {
+                var val = btn.getAttribute('data-val');
+                btn.classList.add('active-' + (val === 'major' ? 'major' : val));
+            } else {
+                btn.classList.remove('cs-btn-secondary');
+                btn.classList.add('cs-btn-primary');
+            }
+            btn.setAttribute('aria-pressed', 'true');
             hidden.value = btn.getAttribute('data-val');
             triggerCalculate();
         });
@@ -747,37 +458,33 @@ setupChips('vehicle-type-chips', 'inp-vehicle-type');
 setupChips('severity-chips', 'inp-severity');
 
 function updateRateLabel(val) {
-    document.getElementById('rate-display').textContent = `₹${parseInt(val, 10).toLocaleString('en-IN')}/hr`;
+    document.getElementById('rate-display').textContent = '₹' + parseInt(val, 10).toLocaleString('en-IN') + '/hr';
 }
 
 function syncRegionRate() {
-    const reg       = document.getElementById('inp-region-tier').value;
-    const rateInput = document.getElementById('inp-hourly-rate');
-    let rate = 700;
-    if (reg === 'tier1') rate = 850;
-    else if (reg === 'tier2') rate = 600;
-    else if (reg === 'tier3') rate = 450;
+    var reg       = document.getElementById('inp-region-tier').value;
+    var rateInput = document.getElementById('inp-hourly-rate');
+    var rate = reg === 'tier1' ? 850 : (reg === 'tier2' ? 600 : 450);
     rateInput.value = rate;
     updateRateLabel(rate);
 }
 
-// ── Real-time Calculation ──
-let previousTotal = parseInt("{{ breakdown.total_estimated|default:28000 }}", 10);
+// ── Real-time Calculation ─────────────────────────────────────────────────────
+var previousTotal = parseInt("{{ breakdown.total_estimated|default:28000 }}", 10);
 
 async function triggerCalculate() {
-    const form     = document.getElementById('estimator-form');
-    const formData = new FormData(form);
-    const params   = new URLSearchParams();
-    for (let [k, v] of formData.entries()) { params.append(k, v); }
+    var form     = document.getElementById('estimator-form');
+    var formData = new FormData(form);
+    var params   = new URLSearchParams();
+    for (var pair of formData.entries()) { params.append(pair[0], pair[1]); }
 
     try {
-        const response = await fetch(`{% url 'core:calculate_claim_api' %}?${params.toString()}`);
+        var response = await fetch('{% url "core:calculate_claim_api" %}?' + params.toString());
         if (!response.ok) throw new Error('Recalculation error');
-        const data = await response.json();
+        var data = await response.json();
         if (data.success && data.breakdown) { updateUI(data.breakdown); }
     } catch (err) {
-        console.warn('Client fallback calculation:', err);
-        calculateLocally();
+        console.warn('Calculation error:', err);
     }
 }
 
@@ -785,76 +492,82 @@ function updateUI(b) {
     animateValue('counter-total', previousTotal, b.total_estimated, 600);
     previousTotal = b.total_estimated;
 
-    document.getElementById('range-display').textContent   = `₹${b.min_estimated.toLocaleString('en-IN')} – ₹${b.max_estimated.toLocaleString('en-IN')}`;
-    document.getElementById('val-parts').textContent       = `₹${b.parts_cost.toLocaleString('en-IN')}`;
-    document.getElementById('val-labor').textContent       = `₹${b.labor_cost.toLocaleString('en-IN')}`;
+    document.getElementById('range-display').textContent   = '₹' + b.min_estimated.toLocaleString('en-IN') + ' – ₹' + b.max_estimated.toLocaleString('en-IN');
+    document.getElementById('val-parts').textContent       = '₹' + b.parts_cost.toLocaleString('en-IN');
+    document.getElementById('val-labor').textContent       = '₹' + b.labor_cost.toLocaleString('en-IN');
     document.getElementById('lbl-hours').textContent       = b.labor_hours;
-    document.getElementById('val-paint').textContent       = `₹${b.paint_cost.toLocaleString('en-IN')}`;
-    document.getElementById('val-taxes').textContent       = `₹${b.taxes.toLocaleString('en-IN')}`;
+    document.getElementById('val-paint').textContent       = '₹' + b.paint_cost.toLocaleString('en-IN');
+    document.getElementById('val-taxes').textContent       = '₹' + b.taxes.toLocaleString('en-IN');
 
-    const statusBadge = document.getElementById('status-badge');
+    // Status badge
+    var statusBadge = document.getElementById('status-badge');
     if (b.total_estimated > 5000) {
-        statusBadge.textContent = '● Claim Recommended';
-        statusBadge.className   = 'badge-claim-status badge-recommended';
+        statusBadge.innerHTML = '<svg data-lucide="check-circle-2" aria-hidden="true"></svg> Claim Recommended';
+        statusBadge.className = 'cs-badge cs-badge-success';
     } else {
-        statusBadge.textContent = '● Out-of-Pocket Advisory';
-        statusBadge.className   = 'badge-claim-status badge-advisory';
+        statusBadge.innerHTML = '<svg data-lucide="info" aria-hidden="true"></svg> Out-of-Pocket Advisory';
+        statusBadge.className = 'cs-badge cs-badge-warning';
     }
+    if (window.lucide) lucide.createIcons();
 
-    document.getElementById('bm-low').textContent = b.independent_avg.toLocaleString('en-IN');
-    document.getElementById('bm-mid').textContent = b.market_avg.toLocaleString('en-IN');
+    // Benchmark labels
+    document.getElementById('bm-low').textContent  = b.independent_avg.toLocaleString('en-IN');
+    document.getElementById('bm-mid').textContent  = b.market_avg.toLocaleString('en-IN');
     document.getElementById('bm-high').textContent = b.dealer_avg.toLocaleString('en-IN');
 
-    const deltaIcon = document.getElementById('delta-icon');
-    const deltaText = document.getElementById('delta-text');
+    // Delta text
+    var deltaText = document.getElementById('delta-text');
+    var deltaIcon = document.getElementById('delta-icon');
     if (b.diff_pct < -5) {
         deltaIcon.textContent = '📉';
-        deltaText.innerHTML   = `Your estimate is <strong class="delta-good">${Math.abs(b.diff_pct)}% lower</strong> than regional market average`;
+        deltaText.innerHTML   = 'Your estimate is <strong style="color:var(--color-success)">' + Math.abs(b.diff_pct) + '% lower</strong> than regional market average';
     } else if (b.diff_pct > 15) {
         deltaIcon.textContent = '📈';
-        deltaText.innerHTML   = `Your estimate is <strong class="delta-warn">${b.diff_pct}% above</strong> average (OEM / Dealer spec)`;
+        deltaText.innerHTML   = 'Your estimate is <strong style="color:var(--color-warning)">' + b.diff_pct + '% above</strong> average (OEM / Dealer spec)';
     } else {
         deltaIcon.textContent = '⚖️';
-        deltaText.innerHTML   = `Your estimate is <strong class="delta-neutral">in line (${Math.abs(b.diff_pct)}%)</strong> with standard market benchmarks`;
+        deltaText.innerHTML   = 'Your estimate is <strong style="color:var(--color-primary)">in line (' + Math.abs(b.diff_pct) + '%)</strong> with standard market benchmarks';
     }
 
-    // Gauge
-    const minRef = b.independent_avg * 0.7;
-    const maxRef = b.dealer_avg * 1.25;
-    let ratio = (b.total_estimated - minRef) / (maxRef - minRef);
+    // Gauge pointer
+    var minRef = b.independent_avg * 0.7;
+    var maxRef = b.dealer_avg * 1.25;
+    var ratio = (b.total_estimated - minRef) / (maxRef - minRef);
     ratio = Math.max(0.05, Math.min(0.95, ratio));
-    document.getElementById('gauge-pointer').style.left = `${(ratio * 100).toFixed(1)}%`;
+    document.getElementById('gauge-pointer').style.left = (ratio * 100).toFixed(1) + '%';
 
     // Bars
-    const maxBar = Math.max(b.dealer_avg * 1.15, b.total_estimated * 1.1);
-    document.getElementById('bar-val-user').textContent   = `₹${b.total_estimated.toLocaleString('en-IN')}`;
-    document.getElementById('bar-val-market').textContent = `₹${b.market_avg.toLocaleString('en-IN')}`;
-    document.getElementById('bar-val-dealer').textContent = `₹${b.dealer_avg.toLocaleString('en-IN')}`;
-    document.getElementById('bar-fill-user').style.width   = `${((b.total_estimated / maxBar) * 100).toFixed(1)}%`;
-    document.getElementById('bar-fill-market').style.width = `${((b.market_avg / maxBar) * 100).toFixed(1)}%`;
-    document.getElementById('bar-fill-dealer').style.width = `${((b.dealer_avg / maxBar) * 100).toFixed(1)}%`;
+    var maxBar = Math.max(b.dealer_avg * 1.15, b.total_estimated * 1.1);
+    document.getElementById('bar-val-user').textContent   = '₹' + b.total_estimated.toLocaleString('en-IN');
+    document.getElementById('bar-val-market').textContent = '₹' + b.market_avg.toLocaleString('en-IN');
+    document.getElementById('bar-val-dealer').textContent = '₹' + b.dealer_avg.toLocaleString('en-IN');
+    document.getElementById('bar-fill-user').style.width   = ((b.total_estimated / maxBar) * 100).toFixed(1) + '%';
+    document.getElementById('bar-fill-market').style.width = ((b.market_avg / maxBar) * 100).toFixed(1) + '%';
+    document.getElementById('bar-fill-dealer').style.width = ((b.dealer_avg / maxBar) * 100).toFixed(1) + '%';
 
     // Dynamic AI strategy
-    const strategyEl = document.getElementById('ai-repair-strategy');
-    const sev  = document.getElementById('inp-severity').value;
-    const part = document.getElementById('inp-damaged-part').options[document.getElementById('inp-damaged-part').selectedIndex].text;
-    const dmg  = document.getElementById('inp-damage-type').options[document.getElementById('inp-damage-type').selectedIndex].text;
-
-    if (!"{{ repair_recommendation }}" && !"{{ notes }}") {
-        let rec = '';
+    var strategyEl = document.getElementById('ai-repair-strategy');
+    var sev  = document.getElementById('inp-severity').value;
+    var partEl = document.getElementById('inp-damaged-part');
+    var part = partEl.options[partEl.selectedIndex].text;
+    var dmgEl = document.getElementById('inp-damage-type');
+    var dmg  = dmgEl.options[dmgEl.selectedIndex].text;
+    var hasStatic = "{{ repair_recommendation }}" || "{{ notes }}";
+    if (!hasStatic) {
+        var rec = '';
         if (sev === 'minor') {
-            rec = `Cosmetic ${dmg.toLowerCase()} on ${part.toLowerCase()}. Paintless Dent Repair (PDR) or spot clear coat blending recommended. Out-of-pocket repair will preserve your No-Claim Bonus (NCB).`;
+            rec = 'Cosmetic ' + dmg.toLowerCase() + ' on ' + part.toLowerCase() + '. Paintless Dent Repair (PDR) or spot clear coat blending recommended. Out-of-pocket repair will preserve your No-Claim Bonus (NCB).';
         } else if (sev === 'moderate') {
-            rec = `Moderate ${dmg.toLowerCase()} on ${part.toLowerCase()}. Structural bodywork and full panel respray required. Claiming insurance is financially advantageous against standard compulsory deductibles.`;
+            rec = 'Moderate ' + dmg.toLowerCase() + ' on ' + part.toLowerCase() + '. Structural bodywork and full panel respray required. Claiming insurance is financially advantageous against standard compulsory deductibles.';
         } else {
-            rec = `Major ${dmg.toLowerCase()} requiring complete component replacement and frame alignment inspection. Formal cashless insurer claim strongly advised.`;
+            rec = 'Major ' + dmg.toLowerCase() + ' requiring complete component replacement and frame alignment inspection. Formal cashless insurer claim strongly advised.';
         }
         strategyEl.textContent = rec;
     }
 }
 
 // Initial sync on page load
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function() {
     updateUI({
         total_estimated:  parseInt("{{ breakdown.total_estimated|default:28000 }}", 10),
         min_estimated:    parseInt("{{ breakdown.min_estimated|default:24000 }}", 10),

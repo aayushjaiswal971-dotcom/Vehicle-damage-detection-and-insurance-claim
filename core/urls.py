@@ -13,6 +13,7 @@ urlpatterns = [
     path("", views.landing, name="index"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
+    path("register/", views.register_view, name="register"),  # [BACKEND CHANGE]
 
     # Protected views
     path("dashboard/", views.dashboard, name="dashboard"),
@@ -23,4 +24,9 @@ urlpatterns = [
     # Claim Estimator & ROI Benchmarking (Adapted from 21st.dev template)
     path("claim-estimator/", views.claim_estimator, name="claim_estimator"),
     path("claim-estimator/calculate/", views.calculate_claim_api, name="calculate_claim_api"),
+
+    # Chat API
+    path("api/chat/", views.chat_api, name="chat_api"),
+    path("api/chat/history/", views.chat_history_api, name="chat_history_api"),
+    path("api/chat/clear/", views.clear_chat_api, name="clear_chat_api"),
 ]

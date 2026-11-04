@@ -30,10 +30,8 @@ logger = logging.getLogger(__name__)
 # ──────────────────────────────────────────────────────────────────────────────
 
 def landing(request):
-    """Root URL: redirect authenticated users to dashboard, others to login."""
-    if request.user.is_authenticated:
-        return redirect("core:dashboard")
-    return render(request, "login.html")
+    """Root URL: show landing page. Authenticated users get a 'Go to Dashboard' CTA."""
+    return render(request, "landing.html", {"user": request.user})
 
 
 def login_view(request):
@@ -59,6 +57,48 @@ def logout_view(request):
     """Log out and redirect to login page."""
     auth_logout(request)
     return redirect("core:login")
+
+
+def register_view(request):
+    """
+    [BACKEND CHANGE — flagged]
+    Simple email+password registration using the existing custom User model.
+    POST: creates user and logs in; GET: renders register.html.
+    """
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
+
+    if request.user.is_authenticated:
+        return redirect("core:dashboard")
+
+    if request.method == "POST":
+        name     = request.POST.get("name", "").strip()
+        email    = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+        confirm  = request.POST.get("confirm_password", "")
+
+        # Validation
+        errors = {}
+        if not name:
+            errors["name"] = "Full name is required."
+        if not email or "@" not in email:
+            errors["email"] = "A valid email address is required."
+        if len(password) < 8:
+            errors["password"] = "Password must be at least 8 characters."
+        if password != confirm:
+            errors["confirm_password"] = "Passwords do not match."
+        if not errors and User.objects.filter(email=email).exists():
+            errors["email"] = "An account with this email already exists."
+
+        if errors:
+            return render(request, "register.html", {"errors": errors, "name": name, "email": email})
+
+        user = User.objects.create_user(email=email, password=password, name=name)
+        auth_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(request, f"Welcome to ClaimSense AI, {user.display_name}!")
+        return redirect("core:dashboard")
+
+    return render(request, "register.html")
 
 
 # ──────────────────────────────────────────────────────────────────────────────

@@ -1,15 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Vehicle Damage Detection{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}AI-powered vehicle damage detection and insurance claim estimation.{% endblock %}">
+    <title>{% block title %}ClaimSense AI{% endblock %} — Vehicle Damage Detection</title>
+    <meta name="description" content="{% block meta_description %}AI-powered vehicle damage detection and insurance claim estimation. Upload a photo, get an instant analysis.{% endblock %}">
 
-    <!-- Fonts: Inter (body) + Plus Jakarta Sans (display) -->
+    <!-- Anti-FOUC: set theme BEFORE first paint -->
+    <script>
+    (function(){
+        try {
+            var saved = localStorage.getItem('cs-theme');
+            var pref  = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', saved || pref);
+        } catch(e) {}
+    })();
+    </script>
+
+    <!-- Fonts: Plus Jakarta Sans (display) + Inter (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/theme.css' %}">
@@ -19,145 +30,363 @@
 </head>
 <body>
 
-<!-- ── Ambient background layer ── -->
-<div class="page-bg dot-pattern"></div>
-
-<!-- ── Navbar ───────────────────────────────────────────────────────────── -->
-<nav class="cs-navbar">
+<!-- ── Navbar ──────────────────────────────────────────────────────────────── -->
+<nav class="cs-navbar" role="navigation" aria-label="Main navigation">
     <div class="container cs-nav-inner">
 
         <!-- Logo -->
         <a href="{% url 'core:index' %}" class="cs-nav-logo">
-            <div class="cs-logo-icon">🚗</div>
+            <div class="cs-logo-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1L2 12v4h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+            </div>
             <span class="cs-logo-text">ClaimSense AI</span>
         </a>
 
         <!-- Desktop links -->
-        <div class="cs-nav-links">
-            <a href="{% url 'core:claim_estimator' %}" class="cs-nav-link" id="nav-claim-estimator">🧮 Claim Estimator</a>
+        <div class="cs-nav-links" role="menubar">
+            <a href="{% url 'core:claim_estimator' %}" class="cs-nav-link" role="menuitem">
+                <svg data-lucide="calculator" aria-hidden="true"></svg>
+                Claim Estimator
+            </a>
             {% if user.is_authenticated %}
-                <a href="{% url 'core:dashboard' %}" class="cs-nav-link" id="nav-dashboard">📊 Dashboard</a>
+                <a href="{% url 'core:dashboard' %}" class="cs-nav-link" role="menuitem">
+                    <svg data-lucide="layout-dashboard" aria-hidden="true"></svg>
+                    Dashboard
+                </a>
                 <div class="cs-nav-auth">
                     {% if user.avatar_url %}
-                        <img src="{{ user.avatar_url }}" alt="avatar" class="cs-user-avatar">
+                        <img src="{{ user.avatar_url }}" alt="{{ user.display_name }}'s avatar" class="cs-user-avatar">
                     {% else %}
-                        <div class="cs-avatar cs-avatar-sm">
-                            {{ user.display_name|first|upper }}
-                        </div>
+                        <div class="cs-avatar cs-avatar-sm" aria-hidden="true">{{ user.display_name|first|upper }}</div>
                     {% endif %}
                     <span class="cs-nav-username">{{ user.display_name }}</span>
-                    <a href="{% url 'core:logout' %}" class="cs-btn cs-btn-outline cs-btn-sm">Sign Out</a>
+                    <a href="{% url 'core:logout' %}" class="cs-btn cs-btn-outline cs-btn-sm">
+                        <svg data-lucide="log-out" aria-hidden="true"></svg>
+                        Sign Out
+                    </a>
                 </div>
             {% else %}
-                <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-sm">Sign In</a>
+                <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-sm">
+                    <svg data-lucide="log-in" aria-hidden="true"></svg>
+                    Sign In
+                </a>
             {% endif %}
+
+            <!-- Theme toggle -->
+            <button class="cs-theme-toggle" id="themeToggle" aria-label="Toggle light/dark theme">
+                <svg data-lucide="sun" id="iconSun" aria-hidden="true"></svg>
+                <svg data-lucide="moon" id="iconMoon" aria-hidden="true" style="display:none"></svg>
+            </button>
         </div>
 
-        <!-- Mobile hamburger -->
-        <button class="cs-hamburger" id="hamburger" aria-label="Toggle menu">
-            <span></span><span></span><span></span>
-        </button>
+        <!-- Mobile controls -->
+        <div style="display:flex;align-items:center;gap:var(--space-2);">
+            <button class="cs-theme-toggle" id="themeToggleMobile" aria-label="Toggle theme" style="display:none;">
+                <svg data-lucide="sun" id="iconSunMobile" aria-hidden="true"></svg>
+                <svg data-lucide="moon" id="iconMoonMobile" aria-hidden="true" style="display:none"></svg>
+            </button>
+            <button class="cs-hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </div>
 </nav>
 
 <!-- Mobile slide-down menu -->
-<div class="cs-mobile-menu" id="mobileMenu">
-    <a href="{% url 'core:claim_estimator' %}" class="cs-nav-link">🧮 Claim Estimator</a>
+<div class="cs-mobile-menu" id="mobileMenu" role="menu" aria-label="Mobile navigation">
+    <a href="{% url 'core:claim_estimator' %}" class="cs-nav-link" role="menuitem">
+        <svg data-lucide="calculator" aria-hidden="true"></svg>
+        Claim Estimator
+    </a>
     {% if user.is_authenticated %}
-        <a href="{% url 'core:dashboard' %}" class="cs-nav-link">📊 Dashboard</a>
+        <a href="{% url 'core:dashboard' %}" class="cs-nav-link" role="menuitem">
+            <svg data-lucide="layout-dashboard" aria-hidden="true"></svg>
+            Dashboard
+        </a>
         <div class="cs-mobile-menu-divider"></div>
-        <a href="{% url 'core:logout' %}" class="cs-btn cs-btn-outline cs-btn-full" style="justify-content:center;">Sign Out</a>
+        <a href="{% url 'core:logout' %}" class="cs-btn cs-btn-outline cs-btn-full" style="justify-content:center;" role="menuitem">
+            <svg data-lucide="log-out" aria-hidden="true"></svg>
+            Sign Out
+        </a>
     {% else %}
         <div class="cs-mobile-menu-divider"></div>
-        <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-full" style="justify-content:center;">Sign In</a>
+        <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-full" style="justify-content:center;" role="menuitem">
+            <svg data-lucide="log-in" aria-hidden="true"></svg>
+            Sign In
+        </a>
     {% endif %}
 </div>
 
-<!-- ── Flash messages ─────────────────────────────────────────────────────── -->
+<!-- ── Flash messages ──────────────────────────────────────────────────────── -->
 {% if messages %}
-<div class="cs-messages">
+<div class="cs-messages" role="region" aria-label="Notifications" aria-live="polite">
     {% for message in messages %}
-    <div class="cs-flash flash-{{ message.tags }} animate-fadein">
-        <span class="cs-flash-icon">
-            {% if 'success' in message.tags %}✅{% elif 'error' in message.tags %}❌{% elif 'warning' in message.tags %}⚠️{% else %}ℹ️{% endif %}
+    <div class="cs-flash {% if 'success' in message.tags %}success{% elif 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% else %}info{% endif %} animate-fadein" role="alert">
+        <span class="cs-flash-icon" aria-hidden="true">
+            {% if 'success' in message.tags %}<svg data-lucide="check-circle-2"></svg>
+            {% elif 'error' in message.tags %}<svg data-lucide="x-circle"></svg>
+            {% elif 'warning' in message.tags %}<svg data-lucide="alert-triangle"></svg>
+            {% else %}<svg data-lucide="info"></svg>{% endif %}
         </span>
         <span class="cs-flash-body">{{ message }}</span>
-        <button class="cs-flash-close" onclick="this.closest('.cs-flash').remove()" aria-label="Dismiss">✕</button>
+        <button class="cs-flash-close" onclick="this.closest('.cs-flash').remove()" aria-label="Dismiss notification">
+            <svg data-lucide="x" aria-hidden="true"></svg>
+        </button>
     </div>
     {% endfor %}
 </div>
 {% endif %}
 
-<!-- ── Page content ──────────────────────────────────────────────────────── -->
-<main class="main-content">
+<!-- ── Page content ────────────────────────────────────────────────────────── -->
+<main id="main-content" class="main-content" {% block main_attrs %}{% endblock %}>
     {% block content %}{% endblock %}
 </main>
 
-<!-- ── Footer ────────────────────────────────────────────────────────────── -->
-<footer class="cs-footer">
-    <div class="container cs-footer-inner">
-        <div class="cs-footer-brand">
-            <span>🚗</span>
-            <span>ClaimSense AI</span>
+<!-- ── Footer ──────────────────────────────────────────────────────────────── -->
+<footer class="cs-footer" role="contentinfo">
+    <div class="container">
+        <div class="cs-footer-inner">
+            <div>
+                <div class="cs-footer-brand">
+                    <div class="cs-logo-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1L2 12v4h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+                    </div>
+                    ClaimSense AI
+                </div>
+                <p class="cs-footer-tagline">AI-powered vehicle damage detection and insurance claim estimation — accurate, fast, and transparent.</p>
+            </div>
+            <div class="cs-footer-links">
+                <a href="{% url 'core:index' %}" class="cs-footer-link">
+                    <svg data-lucide="home" aria-hidden="true"></svg> Home
+                </a>
+                <a href="{% url 'core:claim_estimator' %}" class="cs-footer-link">
+                    <svg data-lucide="calculator" aria-hidden="true"></svg> Claim Estimator
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'core:dashboard' %}" class="cs-footer-link">
+                    <svg data-lucide="layout-dashboard" aria-hidden="true"></svg> Dashboard
+                </a>
+                {% endif %}
+            </div>
         </div>
-        <p class="cs-footer-copy">© 2024 ClaimSense AI — Vehicle Damage Detection &amp; Insurance Claim Estimation</p>
+        <div class="cs-footer-bottom">
+            <p class="cs-footer-copy">© {% now "Y" %} ClaimSense AI. AI estimates are for guidance only — not binding insurance settlements.</p>
+            <p class="cs-footer-copy" style="font-size:var(--text-xs);">Powered by YOLO + Google Gemini AI</p>
+        </div>
     </div>
 </footer>
 
-<!-- ── Lucide Icons (CDN) ─────────────────────────────────────────────────── -->
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<!-- ── Floating AI Chat Assistant (Authenticated Users) ───────────────────── -->
+{% if user.is_authenticated %}
+<div class="cs-chat-widget" id="chatWidget">
+    <div class="cs-chat-window" id="chatWindow" role="dialog" aria-labelledby="chatTitle" aria-modal="false">
+        <div class="cs-chat-header">
+            <div class="cs-chat-header-title" id="chatTitle">
+                <svg data-lucide="bot" aria-hidden="true"></svg>
+                <span>ClaimSense AI Assistant</span>
+            </div>
+            <button class="cs-chat-close" id="chatCloseBtn" type="button" aria-label="Close Chat">
+                <svg data-lucide="x" aria-hidden="true"></svg>
+            </button>
+        </div>
+        <div class="cs-chat-messages" id="chatMessages" role="log" aria-live="polite">
+            <div class="cs-chat-msg">
+                <div class="cs-chat-bubble cs-chat-bubble-ai">
+                    Hello! I'm your ClaimSense AI Assistant. How can I help you with damage assessment, repair costs, or insurance claims today?
+                </div>
+            </div>
+        </div>
+        <form class="cs-chat-input-row" id="chatForm">
+            {% csrf_token %}
+            <input type="text" class="cs-chat-input" id="chatInput" placeholder="Ask about repairs, claims, costs..." autocomplete="off" maxlength="1000" aria-label="Chat message">
+            <button type="submit" class="cs-chat-send" id="chatSendBtn" aria-label="Send message">
+                <svg data-lucide="send" aria-hidden="true"></svg>
+            </button>
+        </form>
+    </div>
+    <button class="cs-chat-fab" id="chatFab" type="button" aria-label="Open AI Assistant">
+        <svg data-lucide="message-square" id="chatFabIcon" aria-hidden="true"></svg>
+    </button>
+</div>
+{% endif %}
+
+<!-- ── Lucide Icons (local, pinned) ───────────────────────────────────────── -->
+{% load static %}
+<script src="{% static 'vendor/lucide/lucide.min.js' %}"></script>
 
 <!-- ── Core JS ────────────────────────────────────────────────────────────── -->
 <script>
-// Mobile hamburger toggle
 (function () {
-    const btn  = document.getElementById('hamburger');
-    const menu = document.getElementById('mobileMenu');
-    if (!btn || !menu) return;
-    btn.addEventListener('click', () => {
-        const isOpen = menu.classList.toggle('open');
-        btn.classList.toggle('open', isOpen);
-        btn.setAttribute('aria-expanded', isOpen);
-    });
-    // Close on nav-link click
-    menu.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', () => {
-            menu.classList.remove('open');
-            btn.classList.remove('open');
+    'use strict';
+
+    // ── Lucide icon init ────────────────────────────────────────────────────
+    if (window.lucide) lucide.createIcons();
+
+    // ── Theme toggle ────────────────────────────────────────────────────────
+    var html = document.documentElement;
+
+    function getCurrentTheme() {
+        return html.getAttribute('data-theme') || 'light';
+    }
+
+    function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        try { localStorage.setItem('cs-theme', theme); } catch(e) {}
+        // Update sun/moon icons
+        ['', 'Mobile'].forEach(function(suffix) {
+            var sun  = document.getElementById('iconSun'  + suffix);
+            var moon = document.getElementById('iconMoon' + suffix);
+            if (!sun || !moon) return;
+            if (theme === 'dark') {
+                sun.style.display  = 'block';
+                moon.style.display = 'none';
+            } else {
+                sun.style.display  = 'none';
+                moon.style.display = 'block';
+            }
         });
-    });
-    // Close on outside click
-    document.addEventListener('click', e => {
-        if (!btn.contains(e.target) && !menu.contains(e.target)) {
-            menu.classList.remove('open');
-            btn.classList.remove('open');
-        }
-    });
-})();
+    }
 
-// Auto-dismiss flash messages after 5 s
-document.querySelectorAll('.cs-flash').forEach(el => {
-    setTimeout(() => {
-        el.style.transition = 'opacity 0.4s ease';
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 400);
-    }, 5000);
-});
+    function toggleTheme() {
+        applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
+    }
 
-// Active nav link highlight
-(function () {
-    const path = window.location.pathname;
-    document.querySelectorAll('.cs-nav-link').forEach(a => {
-        if (a.getAttribute('href') && path.includes(a.getAttribute('href'))) {
+    // Apply correct icon state on load
+    applyTheme(getCurrentTheme());
+
+    ['themeToggle', 'themeToggleMobile'].forEach(function(id) {
+        var btn = document.getElementById(id);
+        if (btn) btn.addEventListener('click', toggleTheme);
+    });
+
+    // Show mobile theme toggle on small screens
+    var mobileToggle = document.getElementById('themeToggleMobile');
+    if (mobileToggle && window.innerWidth <= 768) mobileToggle.style.display = 'flex';
+
+    // ── Mobile hamburger ────────────────────────────────────────────────────
+    var hamburger = document.getElementById('hamburger');
+    var mobileMenu = document.getElementById('mobileMenu');
+
+    if (hamburger && mobileMenu) {
+        hamburger.addEventListener('click', function() {
+            var isOpen = mobileMenu.classList.toggle('open');
+            hamburger.classList.toggle('open', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+        });
+        mobileMenu.querySelectorAll('a').forEach(function(a) {
+            a.addEventListener('click', function() {
+                mobileMenu.classList.remove('open');
+                hamburger.classList.remove('open');
+                hamburger.setAttribute('aria-expanded', 'false');
+            });
+        });
+        document.addEventListener('click', function(e) {
+            if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+                mobileMenu.classList.remove('open');
+                hamburger.classList.remove('open');
+                hamburger.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    // ── Auto-dismiss flash messages ─────────────────────────────────────────
+    document.querySelectorAll('.cs-flash').forEach(function(el) {
+        setTimeout(function() {
+            el.style.transition = 'opacity 0.4s ease';
+            el.style.opacity = '0';
+            setTimeout(function() { el.remove(); }, 400);
+        }, 5000);
+    });
+
+    // ── Active nav link ──────────────────────────────────────────────────────
+    var path = window.location.pathname;
+    document.querySelectorAll('.cs-nav-link[href]').forEach(function(a) {
+        var href = a.getAttribute('href');
+        if (href && href !== '/' && path.startsWith(href)) {
+            a.classList.add('active');
+        } else if (href === '/' && path === '/') {
             a.classList.add('active');
         }
     });
-})();
 
-// Initialize Lucide icons
-document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide) lucide.createIcons();
-});
+    // ── Chat Widget Logic ────────────────────────────────────────────────────
+    var chatFab = document.getElementById('chatFab');
+    var chatWindow = document.getElementById('chatWindow');
+    var chatCloseBtn = document.getElementById('chatCloseBtn');
+    var chatForm = document.getElementById('chatForm');
+    var chatInput = document.getElementById('chatInput');
+    var chatMessages = document.getElementById('chatMessages');
+    var conversationId = null;
+
+    if (chatFab && chatWindow) {
+        chatFab.addEventListener('click', function() {
+            var isOpen = chatWindow.classList.toggle('open');
+            if (isOpen && chatInput) chatInput.focus();
+        });
+        if (chatCloseBtn) {
+            chatCloseBtn.addEventListener('click', function() {
+                chatWindow.classList.remove('open');
+            });
+        }
+    }
+
+    if (chatForm && chatInput && chatMessages) {
+        chatForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var text = chatInput.value.trim();
+            if (!text) return;
+
+            // Append user bubble
+            var userMsg = document.createElement('div');
+            userMsg.className = 'cs-chat-msg cs-chat-msg-user';
+            userMsg.innerHTML = '<div class="cs-chat-bubble cs-chat-bubble-user"></div>';
+            userMsg.querySelector('.cs-chat-bubble').textContent = text;
+            chatMessages.appendChild(userMsg);
+            chatInput.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Append loading indicator
+            var loadMsg = document.createElement('div');
+            loadMsg.className = 'cs-chat-msg';
+            loadMsg.innerHTML = '<div class="cs-chat-bubble cs-chat-bubble-ai" style="display:flex;align-items:center;gap:6px;font-style:italic;"><span class="cs-spinner" style="width:14px;height:14px;"></span> Thinking...</div>';
+            chatMessages.appendChild(loadMsg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                var csrfInput = chatForm.querySelector('[name=csrfmiddlewaretoken]');
+                var csrfToken = csrfInput ? csrfInput.value : '';
+                var resp = await fetch('{% url "core:chat_api" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ message: text, conversation_id: conversationId })
+                });
+                var data = await resp.json();
+                loadMsg.remove();
+
+                var aiMsg = document.createElement('div');
+                aiMsg.className = 'cs-chat-msg';
+                aiMsg.innerHTML = '<div class="cs-chat-bubble cs-chat-bubble-ai"></div>';
+                if (data.success) {
+                    aiMsg.querySelector('.cs-chat-bubble').textContent = data.reply;
+                    if (data.conversation_id) conversationId = data.conversation_id;
+                } else {
+                    aiMsg.querySelector('.cs-chat-bubble').textContent = data.message || 'Sorry, could not process your request.';
+                }
+                chatMessages.appendChild(aiMsg);
+            } catch (err) {
+                loadMsg.remove();
+                var errMsg = document.createElement('div');
+                errMsg.className = 'cs-chat-msg';
+                errMsg.innerHTML = '<div class="cs-chat-bubble cs-chat-bubble-ai" style="color:var(--color-danger);">Network error. Please try again.</div>';
+                chatMessages.appendChild(errMsg);
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+    }
+})();
 </script>
 
 {% block extra_scripts %}{% endblock %}

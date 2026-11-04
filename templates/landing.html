@@ -1,0 +1,436 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ClaimSense AI — Smarter Vehicle Damage Assessment{% endblock %}
+{% block meta_description %}AI-powered vehicle damage detection and insurance claim estimation. Upload a photo, get an instant analysis and cost estimate. Faster, smarter insurance claims.{% endblock %}
+
+{% block main_attrs %}style="padding-top:0;padding-bottom:0;"{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     HERO SECTION
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="landing-hero" aria-labelledby="hero-heading">
+    <div class="container">
+        <div class="landing-hero-inner">
+
+            <!-- Left: headline + CTAs -->
+            <div class="landing-hero-content animate-fadeinup">
+                <div class="landing-eyebrow">
+                    <svg data-lucide="zap" aria-hidden="true"></svg>
+                    AI-Powered · Instant Results · YOLO + Gemini
+                </div>
+
+                <h1 id="hero-heading" class="landing-hero-title">
+                    Smarter Vehicle Damage Assessment.<br>
+                    <span class="highlight">Faster Insurance Claims.</span>
+                </h1>
+
+                <p class="landing-hero-sub">
+                    Upload a photo of any vehicle damage. Our AI pipeline — combining YOLO detection with Gemini analysis — delivers an accurate damage report and cost estimate in seconds.
+                </p>
+
+                <div class="landing-hero-cta">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'core:dashboard' %}" class="cs-btn cs-btn-primary cs-btn-lg">
+                            <svg data-lucide="layout-dashboard" aria-hidden="true"></svg>
+                            Go to Dashboard
+                        </a>
+                        <a href="{% url 'core:claim_estimator' %}" class="cs-btn cs-btn-secondary cs-btn-lg">
+                            <svg data-lucide="calculator" aria-hidden="true"></svg>
+                            Claim Estimator
+                        </a>
+                    {% else %}
+                        <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-lg">
+                            <svg data-lucide="play-circle" aria-hidden="true"></svg>
+                            Start Vehicle Assessment
+                        </a>
+                        <a href="#how-it-works" class="cs-btn cs-btn-secondary cs-btn-lg">
+                            <svg data-lucide="info" aria-hidden="true"></svg>
+                            Explore How It Works
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="landing-trust-badges">
+                    <div class="landing-trust-item">
+                        <svg data-lucide="shield-check" aria-hidden="true"></svg>
+                        YOLO v8 Detection
+                    </div>
+                    <div class="landing-trust-item">
+                        <svg data-lucide="brain-circuit" aria-hidden="true"></svg>
+                        Gemini AI Analysis
+                    </div>
+                    <div class="landing-trust-item">
+                        <svg data-lucide="clock" aria-hidden="true"></svg>
+                        Results in Seconds
+                    </div>
+                    <div class="landing-trust-item">
+                        <svg data-lucide="lock" aria-hidden="true"></svg>
+                        Secure & Private
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: demo card (decorative) -->
+            <div class="landing-hero-visual" aria-hidden="true">
+                <div class="landing-hero-card-stack">
+                    <div class="landing-demo-card">
+                        <div class="landing-demo-img-wrap">
+                            <!-- Placeholder illustration for vehicle analysis -->
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" fill="none">
+                                <rect width="120" height="80" fill="currentColor" opacity="0.05"/>
+                                <path d="M18 52h84M22 52l8-16h60l8 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                                <circle cx="38" cy="55" r="6" stroke="currentColor" stroke-width="2.5" fill="none"/>
+                                <circle cx="82" cy="55" r="6" stroke="currentColor" stroke-width="2.5" fill="none"/>
+                                <path d="M44 36h32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <!-- Damage highlight -->
+                                <rect x="52" y="30" width="20" height="12" rx="2" fill="#EF4444" opacity="0.3" stroke="#EF4444" stroke-width="1.5"/>
+                                <text x="62" y="38" text-anchor="middle" fill="#EF4444" font-size="6" font-weight="600">DENT</text>
+                            </svg>
+                        </div>
+                        <div class="landing-demo-result">
+                            <div>
+                                <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:4px;">DETECTED DAMAGE</p>
+                                <p style="font-weight:var(--font-weight-semibold);color:var(--color-heading);font-size:var(--text-sm);">Front Bumper Dent</p>
+                            </div>
+                            <span class="cs-badge cs-badge-moderate">
+                                <svg data-lucide="alert-triangle" aria-hidden="true"></svg>
+                                Moderate
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Floating chip -->
+                    <div class="landing-analysis-chip">
+                        <div class="landing-analysis-chip-icon">
+                            <svg data-lucide="check-circle-2" aria-hidden="true"></svg>
+                        </div>
+                        <div>
+                            <p style="font-size:var(--text-xs);color:var(--color-text-muted);">Estimated Cost</p>
+                            <p style="font-weight:var(--font-weight-bold);color:var(--color-heading);font-size:var(--text-sm);">₹12,000 – ₹18,000</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════════════════════════════════════════ -->
+<section id="how-it-works" class="landing-section landing-section-alt" aria-labelledby="how-heading">
+    <div class="container">
+        <div class="landing-section-header">
+            <span class="landing-section-label">How It Works</span>
+            <h2 id="how-heading" class="landing-section-title">From Photo to Claim Estimate — in 3 Steps</h2>
+            <p class="landing-section-sub">Our end-to-end AI pipeline handles everything automatically — no manual forms, no waiting days for a surveyor.</p>
+        </div>
+
+        <div class="landing-steps">
+            <div class="landing-step">
+                <span class="landing-step-num">STEP 01</span>
+                <div class="landing-step-icon">
+                    <svg data-lucide="camera" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-step-title">Upload or Capture</h3>
+                <p class="landing-step-desc">Upload a photo from your gallery or capture one directly with your phone camera. We accept JPG, PNG, and HEIC formats.</p>
+            </div>
+
+            <div class="landing-step">
+                <span class="landing-step-num">STEP 02</span>
+                <div class="landing-step-icon" style="background:var(--color-accent-subtle);color:var(--color-accent);">
+                    <svg data-lucide="scan-search" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-step-title">AI Damage Analysis</h3>
+                <p class="landing-step-desc">YOLO detects damaged parts in milliseconds. Gemini AI then classifies the damage type, severity, and affected components with detailed annotations.</p>
+            </div>
+
+            <div class="landing-step">
+                <span class="landing-step-num">STEP 03</span>
+                <div class="landing-step-icon" style="background:var(--color-success-bg);color:var(--color-success);">
+                    <svg data-lucide="file-text" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-step-title">Claim Estimate Report</h3>
+                <p class="landing-step-desc">Get a detailed, itemised cost breakdown — parts, labour, paint, and taxes — benchmarked against regional market rates. Ready to share with your insurer.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     FEATURES
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="landing-section" aria-labelledby="features-heading">
+    <div class="container">
+        <div class="landing-section-header">
+            <span class="landing-section-label">Features</span>
+            <h2 id="features-heading" class="landing-section-title">Everything You Need for a Confident Claim</h2>
+        </div>
+
+        <div class="landing-features">
+            <div class="landing-feature-card">
+                <div class="landing-feature-icon" style="background:var(--color-primary-subtle);color:var(--color-primary);">
+                    <svg data-lucide="crosshair" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-feature-title">Precision Detection</h3>
+                <p class="landing-feature-desc">YOLO v8 identifies specific vehicle components with bounding-box accuracy — bumper, hood, door, windshield, and more.</p>
+            </div>
+
+            <div class="landing-feature-card">
+                <div class="landing-feature-icon" style="background:var(--color-accent-subtle);color:var(--color-accent);">
+                    <svg data-lucide="sparkles" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-feature-title">Gemini AI Insights</h3>
+                <p class="landing-feature-desc">Google Gemini provides natural-language damage reports, repair recommendations, and urgency classification for every assessment.</p>
+            </div>
+
+            <div class="landing-feature-card">
+                <div class="landing-feature-icon" style="background:var(--color-success-bg);color:var(--color-success);">
+                    <svg data-lucide="bar-chart-2" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-feature-title">Cost Benchmarking</h3>
+                <p class="landing-feature-desc">Compare your estimate against dealer, certified-garage, and market rates across Tier 1/2/3 Indian cities.</p>
+            </div>
+
+            <div class="landing-feature-card">
+                <div class="landing-feature-icon" style="background:var(--color-warning-bg);color:var(--color-warning);">
+                    <svg data-lucide="history" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-feature-title">Assessment History</h3>
+                <p class="landing-feature-desc">All your assessments are saved and accessible from your dashboard. Track repairs over time or revisit any previous analysis.</p>
+            </div>
+
+            <div class="landing-feature-card">
+                <div class="landing-feature-icon" style="background:var(--color-info-bg);color:var(--color-info);">
+                    <svg data-lucide="message-square" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-feature-title">AI Claims Assistant</h3>
+                <p class="landing-feature-desc">Our conversational assistant answers your questions about vehicle damage, repair techniques, and insurance claim processes 24/7.</p>
+            </div>
+
+            <div class="landing-feature-card">
+                <div class="landing-feature-icon" style="background:var(--color-secondary-subtle);color:var(--color-secondary);">
+                    <svg data-lucide="smartphone" aria-hidden="true"></svg>
+                </div>
+                <h3 class="landing-feature-title">Mobile Camera Support</h3>
+                <p class="landing-feature-desc">Capture damage photos directly in your mobile browser — no app installation required. Works on Android and iOS.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SEVERITY ANALYSIS
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="landing-section landing-section-alt" aria-labelledby="severity-heading">
+    <div class="container">
+        <div class="landing-section-header">
+            <span class="landing-section-label">Severity Analysis</span>
+            <h2 id="severity-heading" class="landing-section-title">Every Damage Level, Accurately Classified</h2>
+            <p class="landing-section-sub">Our AI classifies damage severity using colour, icon, and label — never colour alone — to ensure clarity for everyone.</p>
+        </div>
+
+        <div class="landing-severity-grid">
+            <div class="landing-severity-card minor">
+                <div class="landing-severity-icon">
+                    <svg data-lucide="check-circle" aria-hidden="true"></svg>
+                </div>
+                <span class="landing-severity-label">Minor</span>
+                <p class="landing-severity-desc">Surface scratches, light scuffs, minor paint chips. Typically cosmetic with low repair priority. PDR or touch-up paint may suffice.</p>
+                <span class="cs-badge cs-badge-minor">
+                    <svg data-lucide="check-circle" aria-hidden="true"></svg> Minor Severity
+                </span>
+            </div>
+
+            <div class="landing-severity-card moderate">
+                <div class="landing-severity-icon">
+                    <svg data-lucide="alert-triangle" aria-hidden="true"></svg>
+                </div>
+                <span class="landing-severity-label">Moderate</span>
+                <p class="landing-severity-desc">Dents, deeper scratches, cracked panels or lights. Functional impact is possible. Professional panel repair or replacement recommended.</p>
+                <span class="cs-badge cs-badge-moderate">
+                    <svg data-lucide="alert-triangle" aria-hidden="true"></svg> Moderate Severity
+                </span>
+            </div>
+
+            <div class="landing-severity-card severe">
+                <div class="landing-severity-icon">
+                    <svg data-lucide="x-octagon" aria-hidden="true"></svg>
+                </div>
+                <span class="landing-severity-label">Severe</span>
+                <p class="landing-severity-desc">Structural deformation, shattered glass, airbag deployment zone damage. Urgent attention required. May affect vehicle roadworthiness.</p>
+                <span class="cs-badge cs-badge-severe">
+                    <svg data-lucide="x-octagon" aria-hidden="true"></svg> Severe Severity
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     BENEFITS — WHO IT'S FOR
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="landing-section" aria-labelledby="benefits-heading">
+    <div class="container">
+        <div class="landing-section-header">
+            <span class="landing-section-label">Who It's For</span>
+            <h2 id="benefits-heading" class="landing-section-title">Built for Owners and Insurers Alike</h2>
+        </div>
+
+        <div class="page-grid page-grid-2" style="gap:var(--space-6);">
+            <!-- Vehicle owners -->
+            <div class="cs-card cs-card-body">
+                <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5);">
+                    <div class="cs-stat-icon cs-stat-icon-blue">
+                        <svg data-lucide="user" aria-hidden="true"></svg>
+                    </div>
+                    <h3 class="cs-card-title">For Vehicle Owners</h3>
+                </div>
+                <ul style="display:flex;flex-direction:column;gap:var(--space-3);list-style:none;padding:0;">
+                    {% for benefit in owner_benefits %}
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        {{ benefit }}
+                    </li>
+                    {% empty %}
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Get a fair estimate before visiting a garage
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Understand exactly what's damaged and why
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Document damage with AI-annotated images
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Negotiate confidently with your insurer
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        No technical knowledge required
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Insurers -->
+            <div class="cs-card cs-card-body">
+                <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5);">
+                    <div class="cs-stat-icon cs-stat-icon-purple">
+                        <svg data-lucide="building-2" aria-hidden="true"></svg>
+                    </div>
+                    <h3 class="cs-card-title">For Insurance Professionals</h3>
+                </div>
+                <ul style="display:flex;flex-direction:column;gap:var(--space-3);list-style:none;padding:0;">
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        AI pre-assessment reduces surveyor turnaround time
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Consistent, unbiased damage classification
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Detailed annotated images as claim evidence
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Regional benchmark data for fair settlements
+                    </li>
+                    <li style="display:flex;align-items:flex-start;gap:var(--space-3);font-size:var(--text-sm);color:var(--color-text-secondary);">
+                        <svg data-lucide="check-circle-2" style="color:var(--color-success);flex-shrink:0;margin-top:1px;" aria-hidden="true"></svg>
+                        Fraud-resistant objective damage documentation
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     WHY CHOOSE US
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="landing-section landing-section-alt" aria-labelledby="why-heading">
+    <div class="container">
+        <div class="landing-section-header">
+            <span class="landing-section-label">Why ClaimSense AI</span>
+            <h2 id="why-heading" class="landing-section-title">Why Choose ClaimSense AI?</h2>
+        </div>
+
+        <div class="page-grid page-grid-3" style="gap:var(--space-5);">
+            <div style="text-align:center;padding:var(--space-6);">
+                <div style="width:60px;height:60px;border-radius:var(--radius-xl);background:var(--color-primary-subtle);color:var(--color-primary);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4);">
+                    <svg data-lucide="zap" style="width:28px;height:28px;" aria-hidden="true"></svg>
+                </div>
+                <h3 style="font-size:var(--text-xl);font-weight:var(--font-weight-semibold);color:var(--color-heading);margin-bottom:var(--space-2);">Instant Results</h3>
+                <p style="font-size:var(--text-sm);color:var(--color-text-secondary);line-height:var(--leading-relaxed);">AI analysis completes in seconds, not days. No appointment needed, no waiting for a surveyor visit.</p>
+            </div>
+
+            <div style="text-align:center;padding:var(--space-6);">
+                <div style="width:60px;height:60px;border-radius:var(--radius-xl);background:var(--color-success-bg);color:var(--color-success);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4);">
+                    <svg data-lucide="eye" style="width:28px;height:28px;" aria-hidden="true"></svg>
+                </div>
+                <h3 style="font-size:var(--text-xl);font-weight:var(--font-weight-semibold);color:var(--color-heading);margin-bottom:var(--space-2);">Transparent Estimates</h3>
+                <p style="font-size:var(--text-sm);color:var(--color-text-secondary);line-height:var(--leading-relaxed);">Every cost is itemised — parts, labour, paint, taxes. No surprise bills, no hidden charges.</p>
+            </div>
+
+            <div style="text-align:center;padding:var(--space-6);">
+                <div style="width:60px;height:60px;border-radius:var(--radius-xl);background:var(--color-accent-subtle);color:var(--color-accent);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4);">
+                    <svg data-lucide="shield" style="width:28px;height:28px;" aria-hidden="true"></svg>
+                </div>
+                <h3 style="font-size:var(--text-xl);font-weight:var(--font-weight-semibold);color:var(--color-heading);margin-bottom:var(--space-2);">Secure & Private</h3>
+                <p style="font-size:var(--text-sm);color:var(--color-text-secondary);line-height:var(--leading-relaxed);">Your images and analysis are private to your account. We do not share your data with insurers without your consent.</p>
+            </div>
+        </div>
+
+        <div class="cs-alert cs-alert-info" style="margin-top:var(--space-8);max-width:640px;margin-inline:auto;">
+            <svg data-lucide="info" aria-hidden="true"></svg>
+            <span><strong>Disclaimer:</strong> All cost estimates generated by ClaimSense AI are AI-assisted benchmarks for reference only. They are not binding insurance settlement amounts or contractor quotes. Always consult a licensed surveyor and your insurer for official claim processing.</span>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     CTA SECTION
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="landing-cta-section" aria-labelledby="cta-heading">
+    <div class="container landing-cta-inner">
+        <h2 id="cta-heading" class="landing-cta-title">Ready to Assess Your Vehicle?</h2>
+        <p class="landing-cta-sub">Start a free assessment — no credit card, no app download needed.</p>
+        <div class="landing-cta-btns">
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:dashboard' %}" class="cs-btn cs-btn-primary cs-btn-xl">
+                    <svg data-lucide="layout-dashboard" aria-hidden="true"></svg>
+                    Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'core:login' %}" class="cs-btn cs-btn-primary cs-btn-xl">
+                    <svg data-lucide="play-circle" aria-hidden="true"></svg>
+                    Start Assessment
+                </a>
+                <a href="{% url 'core:register' %}" class="cs-btn cs-btn-cta-secondary cs-btn-xl">
+                    <svg data-lucide="user-plus" aria-hidden="true"></svg>
+                    Create Free Account
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+

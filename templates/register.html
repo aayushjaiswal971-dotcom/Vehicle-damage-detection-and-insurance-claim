@@ -2,105 +2,281 @@
 {% load static %}
 
 {% block title %}Create Account — ClaimSense AI{% endblock %}
+{% block meta_description %}Create a free ClaimSense AI account and start assessing vehicle damage with AI instantly.{% endblock %}
+
+{% block main_attrs %}style="padding:0;"{% endblock %}
 
 {% block content %}
-<div class="auth-page">
+<div class="cs-auth-page" style="min-height:calc(100vh - var(--navbar-h));">
 
-    <div class="auth-glow auth-glow--blue"></div>
-    <div class="auth-glow auth-glow--purple"></div>
+    <!-- ── Left side: brand panel ──────────────────────────────────────────── -->
+    <aside class="cs-auth-side" aria-hidden="true">
+        <div class="cs-auth-side-content">
+            <a href="{% url 'core:index' %}" class="cs-auth-side-logo">
+                <div class="cs-logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1L2 12v4h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+                </div>
+                ClaimSense AI
+            </a>
 
-    <div class="auth-card cs-card animate-fadein">
+            <h2 class="cs-auth-side-heading">Your first claim estimate in under a minute.</h2>
+            <p class="cs-auth-side-sub">Create a free account, upload a photo of your damaged vehicle, and let our AI do the rest.</p>
 
-        <div class="auth-accent-bar"></div>
-
-        <div class="auth-header">
-            <div class="auth-logo-icon">🛡️</div>
-            <h1 class="auth-title">Create Account</h1>
-            <p class="auth-subtitle">Join ClaimSense AI and get instant AI-powered vehicle damage assessments</p>
+            <div class="cs-auth-side-features">
+                <div class="cs-auth-feature">
+                    <div class="cs-auth-feature-icon">
+                        <svg data-lucide="zap" aria-hidden="true"></svg>
+                    </div>
+                    Instant YOLO + Gemini AI analysis
+                </div>
+                <div class="cs-auth-feature">
+                    <div class="cs-auth-feature-icon">
+                        <svg data-lucide="bar-chart-2" aria-hidden="true"></svg>
+                    </div>
+                    Itemised cost estimate with market benchmark
+                </div>
+                <div class="cs-auth-feature">
+                    <div class="cs-auth-feature-icon">
+                        <svg data-lucide="history" aria-hidden="true"></svg>
+                    </div>
+                    Full assessment history saved to your account
+                </div>
+            </div>
         </div>
+    </aside>
 
-        {% if error %}
-        <div class="cs-alert cs-alert-error" style="margin-bottom:1.25rem;">
-            <span class="cs-alert-icon">❌</span>
-            <div class="cs-alert-body">{{ error }}</div>
+    <!-- ── Right side: register form ──────────────────────────────────────── -->
+    <div class="cs-auth-form-side">
+        <div class="cs-auth-form-wrap animate-fadeinup">
+
+            <div class="cs-auth-form-header">
+                <h1 class="cs-auth-form-title">Create your account</h1>
+                <p class="cs-auth-form-sub">Free forever — no credit card required.</p>
+            </div>
+
+            <!-- Google OAuth -->
+            <div style="margin-bottom:var(--space-6);">
+                <a href="{% url 'google_login' %}" class="cs-btn-google" aria-label="Sign up with Google">
+                    <img src="{% static 'images/google.svg' %}" alt="" width="20" height="20">
+                    Continue with Google
+                </a>
+            </div>
+
+            <!-- Divider -->
+            <div class="cs-divider-text" style="margin-bottom:var(--space-6);">or register with email</div>
+
+            <!-- Server-side errors -->
+            {% if errors %}
+                {% for field, msg in errors.items %}
+                <div class="cs-alert cs-alert-error" style="margin-bottom:var(--space-3);" role="alert">
+                    <svg data-lucide="x-circle" aria-hidden="true"></svg>
+                    <span>{{ msg }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Register form -->
+            <form method="POST" action="{% url 'core:register' %}" novalidate id="registerForm">
+                {% csrf_token %}
+
+                <div style="display:flex;flex-direction:column;gap:var(--space-4);margin-bottom:var(--space-6);">
+                    <!-- Full name -->
+                    <div class="cs-form-group">
+                        <label class="cs-label cs-label-required" for="id_name">Full name</label>
+                        <div class="cs-input-wrap">
+                            <svg class="cs-input-icon" data-lucide="user" aria-hidden="true"></svg>
+                            <input
+                                type="text"
+                                id="id_name"
+                                name="name"
+                                class="cs-input {% if errors.name %}cs-input-error{% endif %}"
+                                placeholder="Aayush Jaiswal"
+                                autocomplete="name"
+                                value="{{ name|default:'' }}"
+                                required
+                                aria-required="true"
+                                aria-describedby="nameError"
+                            >
+                        </div>
+                        {% if errors.name %}
+                        <span class="cs-form-error" id="nameError" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span>{{ errors.name }}</span>
+                        </span>
+                        {% else %}
+                        <span class="cs-form-error" id="nameError" style="display:none;" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span></span>
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="cs-form-group">
+                        <label class="cs-label cs-label-required" for="id_reg_email">Email address</label>
+                        <div class="cs-input-wrap">
+                            <svg class="cs-input-icon" data-lucide="mail" aria-hidden="true"></svg>
+                            <input
+                                type="email"
+                                id="id_reg_email"
+                                name="email"
+                                class="cs-input {% if errors.email %}cs-input-error{% endif %}"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                value="{{ email|default:'' }}"
+                                required
+                                aria-required="true"
+                                aria-describedby="regEmailError"
+                            >
+                        </div>
+                        {% if errors.email %}
+                        <span class="cs-form-error" id="regEmailError" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span>{{ errors.email }}</span>
+                        </span>
+                        {% else %}
+                        <span class="cs-form-error" id="regEmailError" style="display:none;" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span></span>
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password -->
+                    <div class="cs-form-group">
+                        <label class="cs-label cs-label-required" for="id_reg_password">Password</label>
+                        <div class="cs-pw-wrap">
+                            <input
+                                type="password"
+                                id="id_reg_password"
+                                name="password"
+                                class="cs-input {% if errors.password %}cs-input-error{% endif %}"
+                                placeholder="Minimum 8 characters"
+                                autocomplete="new-password"
+                                required
+                                minlength="8"
+                                aria-required="true"
+                                aria-describedby="regPwError"
+                            >
+                            <button type="button" class="cs-pw-toggle" aria-label="Show password" data-target="id_reg_password">
+                                <svg data-lucide="eye" aria-hidden="true"></svg>
+                            </button>
+                        </div>
+                        {% if errors.password %}
+                        <span class="cs-form-error" id="regPwError" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span>{{ errors.password }}</span>
+                        </span>
+                        {% else %}
+                        <span class="cs-form-error" id="regPwError" style="display:none;" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span></span>
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="cs-form-group">
+                        <label class="cs-label cs-label-required" for="id_confirm_password">Confirm password</label>
+                        <div class="cs-pw-wrap">
+                            <input
+                                type="password"
+                                id="id_confirm_password"
+                                name="confirm_password"
+                                class="cs-input {% if errors.confirm_password %}cs-input-error{% endif %}"
+                                placeholder="Re-enter your password"
+                                autocomplete="new-password"
+                                required
+                                aria-required="true"
+                                aria-describedby="confirmPwError"
+                            >
+                            <button type="button" class="cs-pw-toggle" aria-label="Show password" data-target="id_confirm_password">
+                                <svg data-lucide="eye" aria-hidden="true"></svg>
+                            </button>
+                        </div>
+                        {% if errors.confirm_password %}
+                        <span class="cs-form-error" id="confirmPwError" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span>{{ errors.confirm_password }}</span>
+                        </span>
+                        {% else %}
+                        <span class="cs-form-error" id="confirmPwError" style="display:none;" role="alert">
+                            <svg data-lucide="alert-circle" aria-hidden="true"></svg>
+                            <span></span>
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="cs-btn cs-btn-primary cs-btn-full cs-btn-lg" id="registerBtn">
+                    <svg data-lucide="user-plus" aria-hidden="true"></svg>
+                    Create Account
+                </button>
+            </form>
+
+            <div class="cs-auth-form-footer" style="margin-top:var(--space-6);">
+                Already have an account? <a href="{% url 'core:login' %}">Sign in</a>
+            </div>
+
         </div>
-        {% endif %}
-
-        <form method="POST">
-            {% csrf_token %}
-
-            <div class="cs-form-group" style="margin-bottom:1rem;">
-                <label class="cs-label" for="id_username">Username</label>
-                <div class="cs-input-wrap">
-                    <span class="cs-input-icon">👤</span>
-                    <input
-                        type="text"
-                        id="id_username"
-                        name="username"
-                        class="cs-input"
-                        placeholder="yourname"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
-            </div>
-
-            <div class="cs-form-group" style="margin-bottom:1rem;">
-                <label class="cs-label" for="id_reg_email">Email address</label>
-                <div class="cs-input-wrap">
-                    <span class="cs-input-icon">✉️</span>
-                    <input
-                        type="email"
-                        id="id_reg_email"
-                        name="email"
-                        class="cs-input"
-                        placeholder="you@example.com"
-                        autocomplete="email"
-                        required
-                    >
-                </div>
-            </div>
-
-            <div class="cs-form-group" style="margin-bottom:1.5rem;">
-                <label class="cs-label" for="id_reg_password">Password</label>
-                <div class="cs-input-wrap">
-                    <span class="cs-input-icon">🔒</span>
-                    <input
-                        type="password"
-                        id="id_reg_password"
-                        name="password"
-                        class="cs-input"
-                        placeholder="At least 6 characters"
-                        autocomplete="new-password"
-                        required
-                        minlength="6"
-                    >
-                    <button type="button" class="cs-input-action" id="toggleRegPwd" aria-label="Toggle password">👁</button>
-                </div>
-            </div>
-
-            <button type="submit" class="cs-btn cs-btn-primary cs-btn-full cs-btn-lg">
-                Create Account →
-            </button>
-        </form>
-
-        <p class="auth-footer-link" style="margin-top:1.25rem;">
-            Already have an account? <a href="{% url 'core:login' %}">Sign in →</a>
-        </p>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-const toggleRegBtn = document.getElementById('toggleRegPwd');
-const regPwdInput  = document.getElementById('id_reg_password');
-if (toggleRegBtn && regPwdInput) {
-    toggleRegBtn.addEventListener('click', () => {
-        const isText = regPwdInput.type === 'text';
-        regPwdInput.type = isText ? 'password' : 'text';
-        toggleRegBtn.textContent = isText ? '👁' : '🙈';
+(function () {
+    // Password visibility toggles
+    document.querySelectorAll('.cs-pw-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var targetId = btn.getAttribute('data-target');
+            var input = document.getElementById(targetId);
+            if (!input) return;
+            var isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            var svg = btn.querySelector('svg');
+            if (svg) svg.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+            if (window.lucide) lucide.createIcons();
+        });
     });
-}
+
+    // Client-side validation
+    var form = document.getElementById('registerForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            var valid = true;
+            var fields = {
+                name:    { el: document.getElementById('id_name'),            err: document.getElementById('nameError') },
+                email:   { el: document.getElementById('id_reg_email'),       err: document.getElementById('regEmailError') },
+                pw:      { el: document.getElementById('id_reg_password'),    err: document.getElementById('regPwError') },
+                confirm: { el: document.getElementById('id_confirm_password'),err: document.getElementById('confirmPwError') },
+            };
+
+            // Reset
+            Object.values(fields).forEach(function(f) {
+                f.el.classList.remove('cs-input-error');
+                f.err.style.display = 'none';
+            });
+
+            function showErr(key, msg) {
+                fields[key].el.classList.add('cs-input-error');
+                var span = fields[key].err.querySelector('span');
+                if (span) span.textContent = msg;
+                fields[key].err.style.display = 'flex';
+                valid = false;
+            }
+
+            if (!fields.name.el.value.trim()) showErr('name', 'Full name is required.');
+            if (!fields.email.el.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fields.email.el.value))
+                showErr('email', 'Enter a valid email address.');
+            if (fields.pw.el.value.length < 8) showErr('pw', 'Password must be at least 8 characters.');
+            if (fields.pw.el.value && fields.confirm.el.value !== fields.pw.el.value)
+                showErr('confirm', 'Passwords do not match.');
+
+            if (!valid) e.preventDefault();
+        });
+    }
+})();
 </script>
 {% endblock %}
