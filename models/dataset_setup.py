@@ -38,6 +38,12 @@ import sys
 import zipfile
 from pathlib import Path
 
+# Ensure UTF-8 output on Windows consoles
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 import requests
 from tqdm import tqdm
 
@@ -311,12 +317,125 @@ def patch_existing_yaml(base: Path) -> list[str]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Kaggle dataset setup via kagglehub
+# ─────────────────────────────────────────────────────────────────────────────
+
+def download_and_setup_kaggle(kaggle_dataset: str = "nasimetemadi/car-damage-detection", target_dir: Path = DATASET_DIR) -> bool:
+    """
+    Download vehicle damage dataset from Kaggle via kagglehub,
+    and convert COCO instance annotations to YOLOv8 dataset format.
+    """
+    print(f"\n📥 Downloading Kaggle dataset: {kaggle_dataset} via kagglehub...")
+    try:
+        import kagglehub
+        raw_path = kagglehub.dataset_download(kaggle_dataset)
+        raw_dir = Path(raw_path)
+        print(f"✅  Kaggle dataset located at: {raw_dir}")
+    except Exception as e:
+        print(f"❌  Failed to download Kaggle dataset via kagglehub: {e}")
+        return False
+
+    coco_dirs = list(raw_dir.rglob("CarDD_COCO")) or list(raw_dir.rglob("annotations"))
+    if not coco_dirs:
+        print(f"⚠️  Could not locate COCO annotations in {raw_dir}")
+        return False
+
+    if coco_dirs[0].name == "CarDD_COCO":
+        coco_root = coco_dirs[0]
+        anno_dir = coco_root / "annotations"
+    else:
+        anno_dir = coco_dirs[0]
+        coco_root = anno_dir.parent
+
+    splits_map = {
+        "train": (coco_root / "train2017", anno_dir / "instances_train2017.json"),
+        "valid": (coco_root / "val2017", anno_dir / "instances_val2017.json"),
+        "test":  (coco_root / "test2017",  anno_dir / "instances_test2017.json"),
+    }
+
+    if not splits_map["train"][1].exists():
+        print(f"❌  Annotation file missing: {splits_map['train'][1]}")
+        return False
+
+    with open(splits_map["train"][1], "r", encoding="utf-8") as f:
+        meta = json.load(f)
+
+    categories = sorted(meta.get("categories", []), key=lambda c: c["id"])
+    cat_id_to_idx = {c["id"]: idx for idx, c in enumerate(categories)}
+    class_names = [c["name"].strip().replace(" ", "_") for c in categories]
+    print(f"📦  Mapped {len(class_names)} classes from dataset: {class_names}")
+
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    for split_name, (img_src_dir, anno_file) in splits_map.items():
+        if not anno_file.exists():
+            continue
+
+        split_img_dir = target_dir / split_name / "images"
+        split_lbl_dir = target_dir / split_name / "labels"
+        split_img_dir.mkdir(parents=True, exist_ok=True)
+        split_lbl_dir.mkdir(parents=True, exist_ok=True)
+
+        with open(anno_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        images_info = {img["id"]: img for img in data.get("images", [])}
+        img_annos = {}
+        for anno in data.get("annotations", []):
+            img_id = anno["image_id"]
+            img_annos.setdefault(img_id, []).append(anno)
+
+        print(f"  Converting {len(images_info)} images for {split_name} split...")
+        for img_id, img_info in tqdm(images_info.items(), desc=f"Linking & labeling {split_name}"):
+            file_name = img_info["file_name"]
+            img_width = img_info["width"]
+            img_height = img_info["height"]
+
+            src_img_path = img_src_dir / file_name
+            dst_img_path = split_img_dir / file_name
+            if src_img_path.exists() and not dst_img_path.exists():
+                try:
+                    os.link(src_img_path, dst_img_path)
+                except Exception:
+                    shutil.copy2(src_img_path, dst_img_path)
+
+            label_file = split_lbl_dir / (Path(file_name).stem + ".txt")
+            lines = []
+            for a in img_annos.get(img_id, []):
+                cat_id = a["category_id"]
+                if cat_id not in cat_id_to_idx:
+                    continue
+                cls_idx = cat_id_to_idx[cat_id]
+                x_min, y_min, w, h = a["bbox"]
+                if w <= 0 or h <= 0 or img_width <= 0 or img_height <= 0:
+                    continue
+                x_center = max(0.0, min(1.0, (x_min + w / 2.0) / img_width))
+                y_center = max(0.0, min(1.0, (y_min + h / 2.0) / img_height))
+                norm_w = max(0.0, min(1.0, w / img_width))
+                norm_h = max(0.0, min(1.0, h / img_height))
+                lines.append(f"{cls_idx} {x_center:.6f} {y_center:.6f} {norm_w:.6f} {norm_h:.6f}")
+            label_file.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+
+    write_data_yaml(target_dir, class_names)
+    print(f"\n✅  Kaggle dataset successfully converted and ready in {target_dir}")
+    return True
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Main
 # ─────────────────────────────────────────────────────────────────────────────
 
 def main():
     global DATASET_DIR
     parser = argparse.ArgumentParser(description="Download vehicle damage dataset")
+    parser.add_argument(
+        "--kaggle", action="store_true",
+        help="Download and setup dataset from Kaggle via kagglehub"
+    )
+    parser.add_argument(
+        "--kaggle-dataset", default="nasimetemadi/car-damage-detection",
+        help="Kaggle dataset handle (default: nasimetemadi/car-damage-detection)"
+    )
     parser.add_argument(
         "--api-key", "-k",
         default=os.environ.get("ROBOFLOW_API_KEY", ""),
@@ -346,22 +465,22 @@ def main():
 
     success = False
 
-    # 1. Roboflow
-    if not args.no_roboflow:
+    # 1. Kaggle (if requested or by default if no Roboflow key)
+    if args.kaggle:
+        success = download_and_setup_kaggle(args.kaggle_dataset, DATASET_DIR)
+
+    # 2. Roboflow
+    if not success and not args.no_roboflow:
         if args.api_key:
             success = download_roboflow(args.api_key)
         else:
             print(
                 "\n📋  No Roboflow API key provided.\n"
-                "   To get one (FREE, takes 30 seconds):\n"
-                "   1. Go to https://app.roboflow.com\n"
-                "   2. Click 'Sign up with Google'\n"
-                "   3. Settings → Roboflow API → Copy Private API Key\n"
-                "   4. Re-run: python models/dataset_setup.py --api-key YOUR_KEY\n"
-                "\n   Falling back to GitHub mirror …"
+                "   Trying Kaggle via kagglehub (nasimetemadi/car-damage-detection)..."
             )
+            success = download_and_setup_kaggle(args.kaggle_dataset, DATASET_DIR)
 
-    # 2. GitHub fallback
+    # 3. GitHub fallback
     if not success:
         success = download_github_fallback()
 
@@ -383,15 +502,6 @@ def main():
         print(f"\n📦  Dataset classes ({len(class_names)}):")
         for i, n in enumerate(class_names):
             print(f"    [{i}] {n}")
-        if len(class_names) < len(TARGET_CLASSES):
-            missing = set(TARGET_CLASSES) - {c.lower() for c in class_names}
-            if missing:
-                print(
-                    f"\n⚠️  Note: {len(missing)} target classes are NOT in this dataset:\n"
-                    f"   {sorted(missing)}\n"
-                    "   The model will be trained on the available classes only.\n"
-                    "   Additional labelled images would be needed for the missing ones."
-                )
 
     dataset_stats(DATASET_DIR)
     print(f"\n✅  Dataset setup complete. Run training with:\n"

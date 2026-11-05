@@ -24,6 +24,7 @@ matplotlib>=3.8.0
 # ── Data & Utility ────────────────────────────────────────────────────────────
 requests>=2.31.0
 tqdm>=4.66.0
+kagglehub>=1.0.0
 
 # ── Google Gemini AI (Multi-Key Failover) ──────────────────────────────────────
 google-genai>=1.0.0
