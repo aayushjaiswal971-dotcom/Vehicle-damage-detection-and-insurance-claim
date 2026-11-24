@@ -23,7 +23,7 @@ wheels/
 .installed.cfg
 *.egg
 
-# Flask
+# Flask (legacy)
 instance/
 .webassets-cache
 
@@ -31,18 +31,26 @@ instance/
 *.db
 *.sqlite
 *.sqlite3
-database/*.db
+database/
 
 # Uploads
 static/uploads/*
 !static/uploads/.gitkeep
 
-# Models
+# ML Model weights & large files
 *.pt
 *.pth
+yolo26n.pt
+_yolov8_backup/
+runs/
+
+# Trained model artifacts (keep source code, ignore binaries)
 models/*.txt
 models/*.json
-runs/
+models/weights/
+models/dataset/
+models/evaluation/*.png
+models/evaluation/*.jpg
 
 # IDE
 .vscode/
@@ -58,17 +66,19 @@ Thumbs.db
 # Logs
 *.log
 
-# Environment — NEVER commit real .env
+# Environment — NEVER commit secrets
 .env
 .env.local
 .env.*.local
 
-# Dataset
+# Dataset (large, download separately)
 Car Damage Detection.v1i.yolov8/
-models/dataset/
 
-# Django
+# Django generated
 django_app/staticfiles/
 *.pyc
 db.sqlite3
 media/
+
+# Cache files
+*.cache

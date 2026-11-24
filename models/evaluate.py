@@ -4,7 +4,7 @@ models/evaluate.py
 Model Evaluation Script — Real Metrics, No Fabrication
 =======================================================
 
-Evaluates the trained YOLOv8s model on the held-out TEST split
+Evaluates the trained YOLO26s model on the held-out TEST split
 and saves all metrics to:
     models/evaluation/
         metrics.json          ← mAP, precision, recall per class

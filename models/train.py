@@ -1,10 +1,10 @@
 """
 models/train.py
 
-YOLOv8s Training Script — Vehicle Damage Detection
+YOLO26n Training Script — Vehicle Damage Detection
 ====================================================
 
-Architecture: YOLOv8s (small) — best balance of accuracy and speed for RTX 3050 6GB.
+Architecture: YOLO26n (small) — best balance of accuracy and speed for RTX 3050 6GB.
 
 Usage:
     # Basic (uses models/dataset/data.yaml):
@@ -21,8 +21,8 @@ Prerequisites:
     2. Ensure CUDA-enabled PyTorch is installed (torch.cuda.is_available() == True)
 
 Output:
-    runs/detect/vehicle_damage_v1/weights/best.pt    ← best checkpoint
-    runs/detect/vehicle_damage_v1/weights/last.pt    ← last checkpoint
+    runs/detect/vehicle_damage_yolo26/weights/best.pt    ← best checkpoint
+    runs/detect/vehicle_damage_yolo26/weights/last.pt    ← last checkpoint
     models/weights/best.pt                           ← copied here for inference
 """
 
@@ -45,7 +45,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATASET_DIR  = REPO_ROOT / "models" / "dataset"
 WEIGHTS_DIR  = REPO_ROOT / "models" / "weights"
 DEFAULT_YAML = DATASET_DIR / "data.yaml"
-RUN_NAME     = "vehicle_damage_v1"
+RUN_NAME     = "vehicle_damage_yolo26"
 PROJECT_DIR  = REPO_ROOT / "runs" / "detect"
 
 
@@ -149,7 +149,7 @@ def preflight(data_yaml: Path, resume: bool):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def train(data_yaml: Path, epochs: int, resume: bool):
-    """Run YOLOv8s training."""
+    """Run YOLO26n training."""
     from ultralytics import YOLO
 
     preflight(data_yaml, resume)
@@ -159,8 +159,8 @@ def train(data_yaml: Path, epochs: int, resume: bool):
         print(f"\n🔁  Resuming from: {last_pt}")
         model = YOLO(str(last_pt))
     else:
-        print("\n🚀  Loading YOLOv8s pretrained weights (COCO) …")
-        model = YOLO("yolov8s.pt")   # will auto-download if missing
+        print("\n🚀  Loading YOLO26n pretrained weights (COCO) …")
+        model = YOLO("yolo26n.pt")   # will auto-download if missing
 
     cfg = get_train_config(data_yaml, epochs, resume)
     print("\n" + "=" * 60)
@@ -201,11 +201,11 @@ def _print_metrics(results):
         print(f"  mAP@50    (B) : {box.get('metrics/mAP50(B)', 'N/A'):.4f}")
         print(f"  mAP@50-95 (B) : {box.get('metrics/mAP50-95(B)', 'N/A'):.4f}")
     except Exception:
-        print("  (Metrics available in runs/detect/vehicle_damage_v1/results.csv)")
+        print("  (Metrics available in runs/detect/vehicle_damage_yolo26/results.csv)")
     print("=" * 60)
     print(f"\n  Weights  : models/weights/best.pt")
-    print(f"  Training : runs/detect/vehicle_damage_v1/")
-    print(f"  Plots    : runs/detect/vehicle_damage_v1/*.png")
+    print(f"  Training : runs/detect/vehicle_damage_yolo26/")
+    print(f"  Plots    : runs/detect/vehicle_damage_yolo26/*.png")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -213,7 +213,7 @@ def _print_metrics(results):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(description="Train YOLOv8s for vehicle damage detection")
+    parser = argparse.ArgumentParser(description="Train YOLO26n for vehicle damage detection")
     parser.add_argument(
         "--data", default=str(DEFAULT_YAML),
         help=f"Path to data.yaml (default: {DEFAULT_YAML})"

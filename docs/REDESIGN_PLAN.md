@@ -95,3 +95,4 @@ Only necessary, non-breaking backend extensions were added:
 1. `core:register`: Implemented `register_view` in `core/views.py` and connected route in `core/urls.py` using Django's custom `User` model.
 2. `core:index`: Modified `views.landing` to render `landing.html` (instead of redirecting straight to login).
 3. Chat API URLs: Added `/api/chat/`, `/api/chat/history/`, `/api/chat/clear/` to `core/urls.py` hooking into existing backend chat handlers.
+

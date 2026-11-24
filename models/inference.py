@@ -1,7 +1,7 @@
 """
 models/inference.py
 
-YOLOv8 Inference Wrapper — Vehicle Damage Detection
+YOLO26 Inference Wrapper — Vehicle Damage Detection
 ====================================================
 
 Provides a clean `DamageDetector` class used by:
@@ -28,7 +28,7 @@ import numpy as np
 REPO_ROOT   = Path(__file__).resolve().parent.parent
 WEIGHTS_DIR = REPO_ROOT / "models" / "weights"
 DEFAULT_WEIGHTS = WEIGHTS_DIR / "best.pt"
-FALLBACK_WEIGHTS = REPO_ROOT / "yolov8n.pt"   # only for testing pipeline
+FALLBACK_WEIGHTS = REPO_ROOT / "yolo26n.pt"   # only for testing pipeline
 
 # ── Confidence thresholds ─────────────────────────────────────────────────────
 DEFAULT_CONF  = 0.25
@@ -50,14 +50,14 @@ CLASS_SEVERITY_WEIGHTS = {
     "dent":              1.2,
     "scratch":           0.8,
     "other_damage":      1.0,
-    # COCO fallback classes (when using untrained yolov8n)
+    # COCO fallback classes (when using untrained yolo26n)
     "car":               0.5,
 }
 
 
 class DamageDetector:
     """
-    Singleton-style YOLOv8 damage detector.
+    Singleton-style YOLO26 damage detector.
 
     Loads the model once on first instantiation and caches it.
     Falls back gracefully if custom weights are not yet available.
@@ -92,10 +92,10 @@ class DamageDetector:
         else:
             print(
                 f"[DamageDetector] Custom weights not found at {weights_path}.\n"
-                f"  → Loading generic YOLOv8n as placeholder (results will NOT reflect damage-specific training).\n"
+                f"  → Loading generic YOLO26n as placeholder (results will NOT reflect damage-specific training).\n"
                 f"  → Train first: python models/train.py"
             )
-            self.__class__._model = YOLO(str(FALLBACK_WEIGHTS) if FALLBACK_WEIGHTS.exists() else "yolov8n.pt")
+            self.__class__._model = YOLO(str(FALLBACK_WEIGHTS) if FALLBACK_WEIGHTS.exists() else "yolo26n.pt")
             self.__class__._weights_path = weights_path  # expected path
             self.__class__._is_trained_model = False
 

@@ -1,10 +1,10 @@
 """
 models/train_severity.py
 
-Train LightGBM severity classifier on REAL YOLOv8 detection features
+Train LightGBM severity classifier on REAL YOLO26 detection features
 ======================================================================
 
-Runs the trained YOLOv8 model over the training dataset, collects detection
+Runs the trained YOLO26 model over the training dataset, collects detection
 features for each labelled image, maps YOLO class severity → label, and
 trains a proper LightGBM classifier.
 
